@@ -1,6 +1,6 @@
 # Coverage report
 
-Generated from `coverage-summary.json` by the `coverage-md` bin of `@browsercore/dev`.
+Generated from `coverage-summary.json` by `coverage-md` (@browsercore/dev).
 
 ## Total
 

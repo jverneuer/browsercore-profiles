@@ -36,7 +36,7 @@ const all = listProfiles(); // ["chrome-120", "chrome-128", ...] in insertion or
 registerProfile(myCustomProfile); // extensibility hook
 ```
 
-**Canonical id types.** `ProfileId` is declared canonically in `@browsercore/contracts` (≥ 0.2.6, `src/models.ts`) and re-exported from this package: the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId` (the closed registry set) is declared here as a verbatim mirror of contracts' union (contracts exports the identical union at its package root, ≥ 0.2.7); `tests/canonical-id.test.ts` pins it to the registry data so it cannot drift. Consumers (fetch, tls, browsersmith) pass string literals without `as ProfileId` casts. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
+**Canonical id types.** `ProfileId` is declared canonically in `@browsercore/contracts` (≥ 0.2.6, `src/models.ts`) and re-exported from this package: the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId` (the closed registry set) is declared here as a verbatim mirror of contracts' union (contracts exports the identical union at its package root, ≥ 0.2.7); `tests/canonical-id.test.ts` pins it to the registry data so it cannot drift. String literals are assignable to `ProfileId` — no cast required. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
 
 ## Public API
 

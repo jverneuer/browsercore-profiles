@@ -8,9 +8,9 @@ import {
     listProfiles,
     registerProfile,
 } from "../src/index.js";
+import type { Http2HeadersPriority } from "../src/index.js";
 import type {
     BrowserProfile,
-    Http2HeadersPriority,
     Http2Profile,
 } from "../src/types.js";
 import {

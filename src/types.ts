@@ -154,6 +154,24 @@ export interface Http2Profile {
      * { "te": "trailers" } (priority on Firefox landed in 133).
      */
     readonly http2DefaultHeaders?: Readonly<Record<string, string>>;
+    /**
+     * Priority block this profile sends on every request HEADERS frame:
+     * HEADERS flags 0x20 (PRIORITY) plus the 5-byte block
+     * ({@link Http2HeadersPriority}). Chrome sends one on every request
+     * HEADERS — HEADERS flags 0x25 (END_STREAM | END_HEADERS | PRIORITY),
+     * block `80 00 00 00 ff` — so its capture-backed profiles carry
+     * `{ exclusive: true, streamDependency: 0, weight: 0xff }`.
+     *
+     * Cross-repo contract field: the name `headersPriority` is fixed, and
+     * `weight` follows @browsercore/http2's `PriorityFields.weight`
+     * convention (the on-wire byte 0–255, not the logical 1–256 of the
+     * legacy {@link Http2Priority}). Optional: absent → consumers send no
+     * priority block — the field is set only where a capture at the
+     * profile's version backs it (edge-120/128 and firefox-120/128 have no
+     * capture at their versions), and browsers that dropped h2 priorities
+     * (Safari 26-era captures send HEADERS flags 0x05) stay absent.
+     */
+    readonly headersPriority?: Http2HeadersPriority;
 }
 
 /**
@@ -192,6 +210,26 @@ export interface Http2Settings {
 export interface Http2Priority {
     readonly streamDependency: number;
     readonly exclusive: boolean;
+    readonly weight: number;
+}
+
+/**
+ * The priority block a profile sends inside request HEADERS frames — the
+ * HEADERS PRIORITY flag (0x20) plus its 5-byte payload: the exclusive bit,
+ * the 31-bit stream dependency, and the 8-bit weight (RFC 7540 §6.2).
+ *
+ * `weight` is the on-wire byte 0–255, matching @browsercore/http2's
+ * `PriorityFields.weight` convention (RFC 7540 §5.3.2: logical weight 1..256
+ * encodes as wire value + 1, so Chrome's logical weight 256 is 0xff here).
+ * This is deliberately distinct from {@link Http2Priority} and the top-level
+ * `weight` tuning field, which use the 1–256 logical convention.
+ */
+export interface Http2HeadersPriority {
+    /** Whether the stream dependency is exclusive (wire bit 0x80000000). */
+    readonly exclusive: boolean;
+    /** 31-bit id of the stream this HEADERS stream depends on (0 = no parent). */
+    readonly streamDependency: number;
+    /** On-wire weight byte (0–255; logical weight = value + 1, RFC 7540 §5.3.2). */
     readonly weight: number;
 }
 

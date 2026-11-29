@@ -278,6 +278,42 @@ describe("chrome profiles — HTTP/2 default headers", () => {
     });
 });
 
+describe("chrome profiles — HTTP/2 HEADERS priority block", () => {
+    it("chrome-140 pins the capture-backed priority block exactly", () => {
+        // chrome-131 oracle (browsercore-testing/captures/chrome-131/
+        // oracle_capture.reference.json sent_frames[2]) and chrome-136
+        // (captures/_probe/output/chrome136.json sent_frames[2]): HEADERS
+        // flags 0x25 (END_STREAM | END_HEADERS | PRIORITY), priority
+        // { weight: 256 logical, depends_on: 0, exclusive: 1 }. The oracle's
+        // logical weight 256 encodes as the on-wire byte 0xff (RFC 7540
+        // §5.3.2), matching @browsercore/http2's PriorityFields.weight.
+        // Chromium's SpdySession::CreateHeaders hardcodes has_priority =
+        // true, so the block is version-independent across 120-140.
+        expect(chrome.chrome140.http2.headersPriority).toEqual({
+            exclusive: true,
+            streamDependency: 0,
+            weight: 0xff,
+        });
+    });
+
+    it("chrome-120 and chrome-128 send the identical block", () => {
+        // chrome-120 direct (captures/_probe/output/chrome120.json
+        // sent_frames[2]); chrome-128 bracketed by chrome-124
+        // (captures/_probe/output/chrome124.json sent_frames[2]) and the
+        // chrome-131 oracle — every Chrome capture 99-136 is byte-identical.
+        expect(chrome.chrome120.http2.headersPriority).toEqual({
+            exclusive: true,
+            streamDependency: 0,
+            weight: 0xff,
+        });
+        expect(chrome.chrome128.http2.headersPriority).toEqual({
+            exclusive: true,
+            streamDependency: 0,
+            weight: 0xff,
+        });
+    });
+});
+
 describe("chrome profiles — GREASE and identity", () => {
     it("sets the GREASE cipher placeholder at position 0", () => {
         for (const p of Object.values(chrome)) {

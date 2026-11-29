@@ -58,6 +58,7 @@ registerProfile(myCustomProfile); // extensibility hook
 | `Http2Profile` | interface | SETTINGS, window sizes, priority |
 | `Http2Settings` | interface | HTTP/2 numeric settings (RFC 9113 §6.5.1) |
 | `Http2Priority` | interface | Stream priority descriptor |
+| `Http2HeadersPriority` | interface | Request-HEADERS priority block (exclusive, stream dependency, on-wire weight byte) |
 | `Http1Profile` | interface | Default headers, header order, accept-encoding |
 | `ProfileId` | type alias | Canonical profile identifier re-exported from `@browsercore/contracts`: registry ids + custom registered ids (`"chrome-140"`) |
 | `RegisteredProfileId` | literal union | Closed set of registry-shipped ids (mirrors `@browsercore/contracts` `src/models.ts`) |
@@ -76,6 +77,10 @@ registerProfile(myCustomProfile); // extensibility hook
 | Firefox | `firefox-120`, `firefox-128`, `firefox-135` |
 | Safari | `safari-17`, `safari-18` |
 | Edge | `edge-120`, `edge-128` |
+
+### HTTP/2 HEADERS priority
+
+`Http2Profile.headersPriority` is the priority block a profile sends on every request HEADERS frame: the HEADERS PRIORITY flag (0x20) plus its 5-byte payload — exclusive bit, stream dependency, and weight as the on-wire byte 0–255 (the convention `@browsercore/http2`'s `PriorityFields.weight` uses; RFC 7540 §5.3.2 maps logical weight 1–256 to wire 0–255). The Chrome profiles (`chrome-120`, `chrome-128`, `chrome-140`) set `{ exclusive: true, streamDependency: 0, weight: 0xff }`; `firefox-135` sets `{ exclusive: false, streamDependency: 0, weight: 0xff }`; `safari-17` sets `{ exclusive: false, streamDependency: 0, weight: 0xfe }` and `safari-18` `{ exclusive: false, streamDependency: 0, weight: 0xff }`. `edge-120`, `edge-128`, `firefox-120`, and `firefox-128` leave the field absent (no capture at their versions), and browsers that dropped h2 priorities (Safari 26-era captures send HEADERS flags 0x05 with no block) have no field to set — consumers send no priority block when it is absent.
 
 ## Dependency graph
 

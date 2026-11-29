@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
     ChromeProfiles,
     EdgeProfiles,
@@ -8,7 +8,11 @@ import {
     listProfiles,
     registerProfile,
 } from "../src/index.js";
-import type { BrowserProfile } from "../src/types.js";
+import type { Http2HeadersPriority } from "../src/index.js";
+import type {
+    BrowserProfile,
+    Http2Profile,
+} from "../src/types.js";
 import {
     CIPHER_GREASE_PLACEHOLDER,
     CIPHER_SUITE_CODES,
@@ -504,6 +508,61 @@ describe("shipped profiles — HTTP/2 impersonation fields", () => {
         expect(FirefoxProfiles.firefox120.http2.grease).toBeUndefined();
         expect(FirefoxProfiles.firefox120.http2.connectionWindowUpdate).toBeUndefined();
         expect(FirefoxProfiles.firefox120.http2.pseudoHeaderOrder).toBeUndefined();
+    });
+});
+
+describe("shipped profiles — HTTP/2 HEADERS priority block", () => {
+    /**
+     * The request-HEADERS priority block per profile id — capture-backed
+     * values only (weight is the on-wire byte; raw block per family:
+     * Chrome `80 00 00 00 ff`, Firefox-135 `00 00 00 00 ff`, Safari 17
+     * `00 00 00 00 fe`, Safari 18 `00 00 00 00 ff`). An entry of
+     * `undefined` asserts the profile leaves the field absent: profiles
+     * without a capture at their version (edge-120/128, firefox-120/128)
+     * must not guess, and priority-deprecating browsers (Safari 26-era
+     * captures send HEADERS flags 0x05 with no block) stay absent.
+     */
+    const expectedHeadersPriority: Readonly<Record<string, Http2HeadersPriority | undefined>> = {
+        "chrome-120": { exclusive: true, streamDependency: 0, weight: 0xff },
+        "chrome-128": { exclusive: true, streamDependency: 0, weight: 0xff },
+        "chrome-140": { exclusive: true, streamDependency: 0, weight: 0xff },
+        "edge-120": undefined,
+        "edge-128": undefined,
+        "firefox-120": undefined,
+        "firefox-128": undefined,
+        "firefox-135": { exclusive: false, streamDependency: 0, weight: 0xff },
+        "safari-17": { exclusive: false, streamDependency: 0, weight: 0xfe },
+        "safari-18": { exclusive: false, streamDependency: 0, weight: 0xff },
+    };
+
+    it("the table covers every shipped profile id", () => {
+        // A newly shipped profile must decide: capture-backed block or
+        // explicit absence — it cannot silently skip the table.
+        expect(Object.keys(expectedHeadersPriority).sort()).toEqual(
+            allProfiles.map((p) => p.id).sort(),
+        );
+    });
+
+    it("each profile carries its capture-backed block or has the field absent", () => {
+        for (const p of allProfiles) {
+            expect(p.http2.headersPriority, `${p.id}: headersPriority`).toEqual(
+                expectedHeadersPriority[p.id],
+            );
+        }
+    });
+
+    it("headersPriority is optional at the type level", () => {
+        // Under exactOptionalPropertyTypes, `headersPriority?` means
+        // absent-or-present — never present-as-undefined.
+        expectTypeOf<Http2Profile["headersPriority"]>().toEqualTypeOf<Http2HeadersPriority | undefined>();
+
+        // @ts-expect-error — assigning undefined to the optional field is a
+        // compile error (TS2379); the field must be omitted instead.
+        const asUndefined: Http2Profile = {
+            ...ChromeProfiles.chrome140.http2,
+            headersPriority: undefined,
+        };
+        expect(asUndefined.initialWindowSize).toBe(6291456);
     });
 });
 

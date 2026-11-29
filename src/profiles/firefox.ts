@@ -227,6 +227,15 @@ export const firefox135: BrowserProfile = {
         // h2-only defaults per the firefox-133 oracle HEADERS frame
         // (wire order: priority before te).
         http2DefaultHeaders: { "priority": "u=0, i", "te": "trailers" },
+        // Request-HEADERS priority block per the firefox-135 capture
+        // (captures/_probe/output/firefox135.json sent_frames[2], UA
+        // Firefox/135.0 — exact version match): HEADERS flags 0x25
+        // (END_STREAM | END_HEADERS | PRIORITY), decoded block
+        // { weight: 256 logical, depends_on: 0, exclusive: 0 } — the
+        // firefox-133 oracle capture decodes identically. Raw block
+        // `00 00 00 00 ff`; `weight` is the on-wire byte (0–255, logical
+        // weight − 1), matching @browsercore/http2's PriorityFields.weight.
+        headersPriority: { exclusive: false, streamDependency: 0, weight: 0xff },
     },
     http1: {
         ...firefoxHttp1Base,

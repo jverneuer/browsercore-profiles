@@ -267,3 +267,28 @@ describe("Firefox profile data — codes.js allow-list coverage", () => {
         }
     });
 });
+
+describe("Firefox profiles — HTTP/2 HEADERS priority block", () => {
+    it("firefox-135 pins the capture-backed priority block exactly", () => {
+        // captures/_probe/output/firefox135.json sent_frames[2] (UA
+        // Firefox/135.0 — exact version match): HEADERS flags 0x25
+        // (END_STREAM | END_HEADERS | PRIORITY), decoded block
+        // { weight: 256 logical, depends_on: 0, exclusive: 0 } — the
+        // firefox-133 oracle capture decodes identically. Raw block
+        // `00 00 00 00 ff`; the on-wire weight byte is logical - 1
+        // (RFC 7540 §5.3.2), matching @browsercore/http2's
+        // PriorityFields.weight convention.
+        expect(FirefoxProfiles.firefox135.http2.headersPriority).toEqual({
+            exclusive: false,
+            streamDependency: 0,
+            weight: 0xff,
+        });
+    });
+
+    it("firefox-120 and firefox-128 leave the field absent (no capture at their versions)", () => {
+        // The nearest Firefox capture for 128 is the firefox-133 oracle — a
+        // different version, so the field stays unset rather than extrapolated.
+        expect(FirefoxProfiles.firefox120.http2.headersPriority).toBeUndefined();
+        expect(FirefoxProfiles.firefox128.http2.headersPriority).toBeUndefined();
+    });
+});

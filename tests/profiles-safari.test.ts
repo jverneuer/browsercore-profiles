@@ -167,3 +167,28 @@ describe("Safari profiles — curl-impersonate ground truth", () => {
         expect(a.http2.connectionWindowUpdate).not.toBe(b.http2.connectionWindowUpdate);
     });
 });
+
+describe("Safari profiles — HTTP/2 HEADERS priority block", () => {
+    it("safari-17 and safari-18 pin their capture-backed priority blocks exactly", () => {
+        // safari-17: browsercore-testing/captures/safari-17/
+        // oracle_capture.reference.json sent_frames[2] (UA Version/17.0;
+        // identical in _probe/output/safari170_fresh.json sent_frames[2]) —
+        // decoded { weight: 255 logical, depends_on: 0, exclusive: 0 }, raw
+        // block `00 00 00 00 fe`. safari-18: _probe/output/safari180.json
+        // sent_frames[2] (UA Version/18.0; identical in safari184.json) —
+        // decoded { weight: 256, depends_on: 0, exclusive: 0 }, raw block
+        // `00 00 00 00 ff`. Both HEADERS frames carry flags 0x25; the
+        // on-wire weight byte is logical - 1 (RFC 7540 §5.3.2), matching
+        // @browsercore/http2's PriorityFields.weight convention.
+        expect(SafariProfiles.safari17.http2.headersPriority).toEqual({
+            exclusive: false,
+            streamDependency: 0,
+            weight: 0xfe,
+        });
+        expect(SafariProfiles.safari18.http2.headersPriority).toEqual({
+            exclusive: false,
+            streamDependency: 0,
+            weight: 0xff,
+        });
+    });
+});

@@ -14,8 +14,9 @@
  *     application_settings extension moves from 17513 to 17613.
  *
  * HTTP/2 SETTINGS shape, the key_share split (shared vs advertised groups),
- * and the h2-only `priority` header are additionally verified against the
- * chrome-131 oracle capture (browsercore-testing/captures/chrome-131/
+ * the h2-only `priority` header, and the request-HEADERS priority block are
+ * additionally verified against the chrome-131 oracle capture
+ * (browsercore-testing/captures/chrome-131/
  * oracle_capture.reference.json, akamai h2 `1:65536;2:0;4:6291456;6:262144
  * |15663105|0|m,a,s,p`).
  *
@@ -80,6 +81,23 @@ const chromeHttp2Base = {
     grease: false,
     connectionWindowUpdate: 15663105,
     pseudoHeaderOrder: ["method", "authority", "scheme", "path"],
+    // Request-HEADERS priority block, byte-identical in every Chrome capture:
+    // HEADERS flags 0x25 (END_STREAM | END_HEADERS | PRIORITY) and block
+    // `80 00 00 00 ff` (exclusive, dependency 0, weight byte 0xff).
+    //   - chrome-120: captures/_probe/output/chrome120.json sent_frames[2].
+    //   - chrome-128: bracketed by chrome-124 (_probe/output/chrome124.json
+    //     sent_frames[2]) and the chrome-131 oracle — all identical.
+    //   - chrome-140: chrome-131 oracle (captures/chrome-131/
+    //     oracle_capture.reference.json sent_frames[2]) and chrome-136
+    //     (_probe/output/chrome136.json sent_frames[2]). Chromium makes the
+    //     behaviour version-independent: net/spdy/spdy_session.cc
+    //     `SpdySession::CreateHeaders` hardcodes `has_priority = true`,
+    //     net/spdy/http2_priority_dependencies.cc pins dependency 0 +
+    //     exclusive, and quiche `Spdy3PriorityToHttp2Weight` maps Chrome's
+    //     top SPDY priority to logical weight 256 = wire byte 0xff.
+    // `weight` is the on-wire byte (0–255), matching @browsercore/http2's
+    // `PriorityFields.weight` — logical weight 256 is 0xff here.
+    headersPriority: { exclusive: true, streamDependency: 0, weight: 0xff },
 } as const;
 
 /**

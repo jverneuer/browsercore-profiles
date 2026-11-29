@@ -69,6 +69,7 @@ export type {
     Http2Profile,
     Http2Settings,
     Http2Priority,
+    Http2HeadersPriority,
     ProfileId,
     ProfileName,
     RegisteredProfileId,

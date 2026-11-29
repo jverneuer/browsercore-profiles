@@ -36,7 +36,7 @@ const all = listProfiles(); // ["chrome-120", "chrome-128", ...] in insertion or
 registerProfile(myCustomProfile); // extensibility hook
 ```
 
-**Canonical id types (0.2.6).** `ProfileId` is no longer declared in this package. `@browsercore/contracts` 0.2.6 (`src/models.ts`) is its canonical home, and `@browsercore/profiles` re-exports the canonical definition: the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId` (the closed registry set) is declared here as a verbatim mirror of contracts' union (contracts declares it but deliberately does not export the name at its package root); `tests/canonical-id.test.ts` pins it to the registry data so it cannot drift. The former package-local brand (`string & { __brand: "ProfileId" }`) is gone: consumers that passed string literals (fetch, tls, browsersmith) compile unchanged, without the `as ProfileId` casts the brand used to demand. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
+**Canonical id types.** `ProfileId` is declared canonically in `@browsercore/contracts` (≥ 0.2.6, `src/models.ts`) and re-exported from this package: the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId` (the closed registry set) is declared here as a verbatim mirror of contracts' union (contracts exports the identical union at its package root, ≥ 0.2.7); `tests/canonical-id.test.ts` pins it to the registry data so it cannot drift. String literals are assignable to `ProfileId` — no cast required. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
 
 ## Public API
 
@@ -53,6 +53,9 @@ registerProfile(myCustomProfile); // extensibility hook
 | `ValidationResult` | interface | `{ ok, diffs }` outcome of validation |
 | `TlsCapture` | interface | A captured ClientHello parsed out of a packet capture |
 | `ClientHelloExpected` | interface | The wire values a profile's ClientHello should carry |
+| `cipherSuiteToWire()` | function | Map a cipher-suite name to its 2-byte IANA wire code (throws `ProfileError` on an unknown name) |
+| `CIPHER_SUITE_CODES` / `NAMED_GROUP_CODES` / `SIGNATURE_SCHEME_CODES` / `VERSION_CODES` | const maps | IANA TLS wire-code tables keyed by the names used in profiles |
+| `CIPHER_GREASE_PLACEHOLDER` | const | Cipher-suite name marking a GREASE slot (RFC 8701) in a profile |
 | `BrowserProfile` | interface | Complete fingerprint across TLS + HTTP/2 + HTTP/1.1 |
 | `TlsProfile` | interface | Cipher order, extensions, GREASE, signature algorithms |
 | `Http2Profile` | interface | SETTINGS, window sizes, priority |
@@ -88,7 +91,7 @@ registerProfile(myCustomProfile); // extensibility hook
 @browsercore/profiles
 ```
 
-No other `@browsercore/*` runtime packages and no Node built-ins are imported. This is a pure data package. `@browsercore/dev` is a dev-only dependency that supplies shared build / lint / test configuration (see [Shared config](#shared-config)).
+No other `@browsercore/*` runtime packages and no Node built-ins are imported. This is a pure data package. The single declared dependency is `@browsercore/contracts` (type-only): the canonical `ProfileId` is re-exported from it.
 
 ## Source layout
 
@@ -98,9 +101,9 @@ src/
 ├─ index.internal.ts   Barrel re-exporting the per-browser profile maps
 ├─ registry.ts         getProfile / listProfiles / registerProfile (Map-backed)
 ├─ diff.ts             diffProfiles, a field-by-field diff of two profiles
-├─ validate.ts         buildExpectedClientHello / validateProfileAgainstCapture
+├─ validate.ts         buildExpectedClientHello / validateProfileAgainstCapture / ValidationError
 ├─ codes.ts            IANA TLS registry codes (cipher suites, groups, versions, sig schemes)
-├─ errors.ts           ProfileError / UnknownProfileError / ValidationError
+├─ errors.ts           ProfileError / UnknownProfileError
 ├─ types.ts            BrowserProfile + per-layer profile interfaces
 ├─ utils.ts            assertNever / createId
 └─ profiles/           Per-browser profile definitions
@@ -115,8 +118,8 @@ src/
 Requires **Node >= 26**. ESM only (`"type": "module"`).
 
 ```sh
-npm install      # installs @browsercore/dev (file:../dev) + siblings
-npm run build    # tsc -p tsconfig.build.json (emit to dist/)
+npm install
+npm run build    # tsc -p tsconfig.json (emit to dist/)
 npm run typecheck
 npm run lint     # oxlint --type-aware src/
 npm test         # vitest run
@@ -138,23 +141,7 @@ Generate a coverage report:
 
 ```sh
 npm test -- --coverage
-node ../dev/bin/coverage-md.mjs   # writes COVERAGE.md + coverage/badge.json
 ```
-
-### Shared config
-
-This package adopts `@browsercore/dev`, the shared config package for the
-`@browsercore/*` family. Configuration is centralized, this repo only wires it in:
-
-| Concern | Mechanism |
-| --- | --- |
-| TypeScript strict flags | `tsconfig.json` extends `@browsercore/dev/tsconfig.base.json` |
-| Vitest config | `vitest.config.ts` calls `definePackageConfig({ name: "profiles" })` |
-| Oxlint config | `oxlint.config.ts` extends `@browsercore/dev/oxlint` |
-| Coverage report | `coverage-md` bin from `@browsercore/dev` |
-
-`@browsercore/dev` is declared as a devDependency via `"@browsercore/dev": "file:../dev"`.
-
 
 ## Contributing
 

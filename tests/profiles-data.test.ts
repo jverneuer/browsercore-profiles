@@ -514,10 +514,13 @@ describe("shipped profiles — HTTP/2 impersonation fields", () => {
 describe("shipped profiles — HTTP/2 HEADERS priority block", () => {
     /**
      * The request-HEADERS priority block per profile id — capture-backed
-     * values only (weight is the on-wire byte; Chrome captures: HEADERS
-     * flags 0x25, block `80 00 00 00 ff`). An entry of `undefined` asserts
-     * the profile leaves the field absent: profiles without capture backing
-     * must not guess.
+     * values only (weight is the on-wire byte; raw block per family:
+     * Chrome `80 00 00 00 ff`, Firefox-135 `00 00 00 00 ff`, Safari 17
+     * `00 00 00 00 fe`, Safari 18 `00 00 00 00 ff`). An entry of
+     * `undefined` asserts the profile leaves the field absent: profiles
+     * without a capture at their version (edge-120/128, firefox-120/128)
+     * must not guess, and priority-deprecating browsers (Safari 26-era
+     * captures send HEADERS flags 0x05 with no block) stay absent.
      */
     const expectedHeadersPriority: Readonly<Record<string, Http2HeadersPriority | undefined>> = {
         "chrome-120": { exclusive: true, streamDependency: 0, weight: 0xff },
@@ -527,9 +530,9 @@ describe("shipped profiles — HTTP/2 HEADERS priority block", () => {
         "edge-128": undefined,
         "firefox-120": undefined,
         "firefox-128": undefined,
-        "firefox-135": undefined,
-        "safari-17": undefined,
-        "safari-18": undefined,
+        "firefox-135": { exclusive: false, streamDependency: 0, weight: 0xff },
+        "safari-17": { exclusive: false, streamDependency: 0, weight: 0xfe },
+        "safari-18": { exclusive: false, streamDependency: 0, weight: 0xff },
     };
 
     it("the table covers every shipped profile id", () => {

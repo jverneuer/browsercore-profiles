@@ -166,8 +166,10 @@ export interface Http2Profile {
      * `weight` follows @browsercore/http2's `PriorityFields.weight`
      * convention (the on-wire byte 0–255, not the logical 1–256 of the
      * legacy {@link Http2Priority}). Optional: absent → consumers send no
-     * priority block, which is exactly the profiles without capture backing
-     * (Firefox, Safari, Edge).
+     * priority block — the field is set only where a capture at the
+     * profile's version backs it (edge-120/128 and firefox-120/128 have no
+     * capture at their versions), and browsers that dropped h2 priorities
+     * (Safari 26-era captures send HEADERS flags 0x05) stay absent.
      */
     readonly headersPriority?: Http2HeadersPriority;
 }

@@ -105,6 +105,15 @@ const safari17Http2Impersonation = {
     settingsOrder: [2, 4, 3],
     connectionWindowUpdate: 10485760,
     pseudoHeaderOrder: ["method", "scheme", "path", "authority"],
+    // Request-HEADERS priority block per the safari-17 capture
+    // (browsercore-testing/captures/safari-17/oracle_capture.reference.json
+    // sent_frames[2], UA Version/17.0; identical in
+    // _probe/output/safari170_fresh.json sent_frames[2]): HEADERS flags 0x25,
+    // decoded block { weight: 255 logical, depends_on: 0, exclusive: 0 } —
+    // raw block `00 00 00 00 fe`. Safari 17's logical weight 255 is one step
+    // below the other families. `weight` is the on-wire byte (0–255, logical
+    // weight − 1), matching @browsercore/http2's PriorityFields.weight.
+    headersPriority: { exclusive: false, streamDependency: 0, weight: 0xfe },
 } as const;
 
 /**
@@ -118,6 +127,13 @@ const safari18Http2Impersonation = {
     settingsOrder: [2, 3, 4, 8, 9],
     connectionWindowUpdate: 10420225,
     pseudoHeaderOrder: ["method", "scheme", "authority", "path"],
+    // Request-HEADERS priority block per the Safari 18.0 macOS capture
+    // (_probe/output/safari180.json sent_frames[2], UA Version/18.0;
+    // identical in safari184.json): HEADERS flags 0x25, decoded block
+    // { weight: 256 logical, depends_on: 0, exclusive: 0 } — raw block
+    // `00 00 00 00 ff`. `weight` is the on-wire byte (0–255, logical
+    // weight − 1), matching @browsercore/http2's PriorityFields.weight.
+    headersPriority: { exclusive: false, streamDependency: 0, weight: 0xff },
 } as const;
 
 /**

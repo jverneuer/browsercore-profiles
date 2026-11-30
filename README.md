@@ -36,7 +36,7 @@ const all = listProfiles(); // ["chrome-120", "chrome-128", ...] in insertion or
 registerProfile(myCustomProfile); // extensibility hook
 ```
 
-**Canonical id types.** `ProfileId` is declared canonically in `@browsercore/contracts` (≥ 0.2.6, `src/models.ts`) and re-exported from this package: the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId` (the closed registry set) is declared here as a verbatim mirror of contracts' union (contracts exports the identical union at its package root, ≥ 0.2.7); `tests/canonical-id.test.ts` pins it to the registry data so it cannot drift. String literals are assignable to `ProfileId` — no cast required. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
+**Canonical id types.** `ProfileId` is declared canonically in `@browsercore/contracts` (≥ 0.2.6, `src/models.ts`) and re-exported from this package. It is the closed set of registry-shipped ids widened with `(string & Record<never, never>)`, so known ids keep literal autocomplete and typo-flagging while runtime-registered custom ids (`registerProfile`) stay assignable. `RegisteredProfileId`, the closed registry set, is declared here as a verbatim mirror of contracts' union; contracts exports the identical union at its package root (≥ 0.2.7). `tests/canonical-id.test.ts` pins the local union to the registry data so it cannot drift. String literals are assignable to `ProfileId`, with no cast required. Unknown ids are guarded at runtime: `getProfile` throws `UnknownProfileError` for any id not in the registry.
 
 ## Public API
 
@@ -83,7 +83,7 @@ registerProfile(myCustomProfile); // extensibility hook
 
 ### HTTP/2 HEADERS priority
 
-`Http2Profile.headersPriority` is the priority block a profile sends on every request HEADERS frame: the HEADERS PRIORITY flag (0x20) plus its 5-byte payload — exclusive bit, stream dependency, and weight as the on-wire byte 0–255 (the convention `@browsercore/http2`'s `PriorityFields.weight` uses; RFC 7540 §5.3.2 maps logical weight 1–256 to wire 0–255). The Chrome profiles (`chrome-120`, `chrome-128`, `chrome-140`) set `{ exclusive: true, streamDependency: 0, weight: 0xff }`; `firefox-135` sets `{ exclusive: false, streamDependency: 0, weight: 0xff }`; `safari-17` sets `{ exclusive: false, streamDependency: 0, weight: 0xfe }` and `safari-18` `{ exclusive: false, streamDependency: 0, weight: 0xff }`. `edge-120`, `edge-128`, `firefox-120`, and `firefox-128` leave the field absent (no capture at their versions), and browsers that dropped h2 priorities (Safari 26-era captures send HEADERS flags 0x05 with no block) have no field to set — consumers send no priority block when it is absent.
+`Http2Profile.headersPriority` is the priority block a profile sends on every request HEADERS frame: the HEADERS PRIORITY flag (0x20) plus its 5-byte payload (exclusive bit, stream dependency, and weight as the on-wire byte 0–255). That byte follows the convention `@browsercore/http2`'s `PriorityFields.weight` uses; RFC 7540 §5.3.2 maps logical weight 1–256 to wire 0–255. The Chrome profiles (`chrome-120`, `chrome-128`, `chrome-140`) set `{ exclusive: true, streamDependency: 0, weight: 0xff }`; `firefox-135` sets `{ exclusive: false, streamDependency: 0, weight: 0xff }`; `safari-17` sets `{ exclusive: false, streamDependency: 0, weight: 0xfe }` and `safari-18` `{ exclusive: false, streamDependency: 0, weight: 0xff }`. `edge-120`, `edge-128`, `firefox-120`, and `firefox-128` leave the field absent (no capture at their versions), and browsers that dropped h2 priorities (Safari 26-era captures send HEADERS flags 0x05 with no block) have no field to set, so consumers send no priority block when it is absent.
 
 ## Dependency graph
 
@@ -145,7 +145,7 @@ npm test -- --coverage
 
 ## Contributing
 
-Contributions are welcome: bug reports, reproductions, docs and code alike. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). First timer? Check the [`good first issue`](https://github.com/jverneuer/browsercore-profiles/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. Security issues: [SECURITY.md](SECURITY.md), never a public issue.
+Bug reports, reproductions, docs, and code are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). New contributors can look for the [`good first issue`](https://github.com/jverneuer/browsercore-profiles/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. For security issues, see [SECURITY.md](SECURITY.md); never file a public issue.
 
 ## License
 

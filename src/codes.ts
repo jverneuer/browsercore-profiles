@@ -15,7 +15,7 @@
  * │ intentional — no dependency between the two packages. When adding a     │
  * │ new cipher suite, named group, or signature scheme, update BOTH copies. │
  * │ (@browsercore/tls's signature-schemes.ts copy is in development; the    │
- * │ three rsa_pss_pss_* names are this package's to add first.)             │
+ * │ three mldsa* names are this package's to add first.)                     │
  * │ The IANA TLS registries barely change (once every few years), so the    │
  * │ maintenance cost of two copies is lower than a shared package.          │
  * └─────────────────────────────────────────────────────────────────────────┘
@@ -110,22 +110,19 @@ export const SIGNATURE_SCHEME_CODES: Readonly<Record<string, number>> = {
     rsa_pss_rsae_sha256: 0x0804,
     rsa_pss_rsae_sha384: 0x0805,
     rsa_pss_rsae_sha512: 0x0806,
-    // Real Chrome 158 offers 0x0904/0x0905/0x0906 at the head of
-    // signature_algorithms (after a GREASE value); the capture and the
-    // cross-repo @browsercore/tls table call them rsa_pss_pss_sha256/384/512,
-    // so the profile maps these names to those bytes.
-    //
-    // Registry caveat (verified 2026-12-02): the live IANA "TLS SignatureScheme"
-    // registry (https://www.iana.org/assignments/tls-parameters/tls-signaturescheme.csv)
-    // lists rsa_pss_pss_sha256/384/512 at 0x0809/0x080A/0x080B and 0x0904/0x0905/
-    // 0x0906 as mldsa44/65/87. The brief's "RFC 8463 section 3" citation is the
-    // wrong document — RFC 8463 is "A New Cryptographic Signature Method for
-    // DomainKeys Identified Mail (DKIM)" and defines no TLS SignatureScheme
-    // values. The profile must reproduce the captured bytes, so the capture's
-    // names are kept; the mismatch is recorded in the handoff report.
-    rsa_pss_pss_sha256: 0x0904,
-    rsa_pss_pss_sha384: 0x0905,
-    rsa_pss_pss_sha512: 0x0906,
+    // Chrome 158 offers these three at the head of signature_algorithms (after
+    // a GREASE value). They are the post-quantum ML-DSA (FIPS 204)
+    // SignatureSchemes, not RSA-PSS: draft-ietf-tls-mldsa-06 §3 Table 1 maps
+    // mldsa44(0x0904), mldsa65(0x0905), mldsa87(0x0906) to ML-DSA-44/65/87, and
+    // its IANA table registers the same names and codes. BoringSSL main spells
+    // them SSL_SIGN_ML_DSA_44 0x0904, SSL_SIGN_ML_DSA_65 0x0905,
+    // SSL_SIGN_ML_DSA_87 0x0906 (include/openssl/ssl.h). The IANA TLS
+    // SignatureScheme registry carries mldsa44/65/87 at 0x0904/0x0905/0x0906.
+    // This stack advertises them for parity with Chrome 158 but cannot verify
+    // an ML-DSA signature yet — that is @browsercore/tls's documented gap.
+    mldsa44: 0x0904,
+    mldsa65: 0x0905,
+    mldsa87: 0x0906,
     rsa_pkcs1_sha256: 0x0401,
     rsa_pkcs1_sha384: 0x0501,
     rsa_pkcs1_sha512: 0x0601,

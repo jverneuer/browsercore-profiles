@@ -265,19 +265,19 @@
             {
               "code": 2308,
               "codeHex": "0x0904",
-              "name": "rsa_pss_pss_sha256",
+              "name": "mldsa44",
               "grease": false
             },
             {
               "code": 2309,
               "codeHex": "0x0905",
-              "name": "rsa_pss_pss_sha384",
+              "name": "mldsa65",
               "grease": false
             },
             {
               "code": 2310,
               "codeHex": "0x0906",
-              "name": "rsa_pss_pss_sha512",
+              "name": "mldsa87",
               "grease": false
             },
             {
@@ -769,5 +769,6 @@
       "0xfafa"
     ],
     "greaseCoincideWithinConnection": false
-  }
+  },
+  "note": "Copied from the capture; the parsed signature-algorithm names follow the IANA TLS SignatureScheme registry (mldsa44/65/87 at 0x0904/0x0905/0x0906, ML-DSA-44/65/87 per draft-ietf-tls-mldsa-06). The wire codes and all other bytes are the capture's."
 }

@@ -320,14 +320,17 @@ export const chrome158: BrowserProfile = {
     tls: {
         ...chromeTlsBase,
         extensionOrder: chrome158ExtensionOrder,
-        // Chrome 158 offers these three first (after a GREASE value), then the
-        // eight schemes the older profiles carry. The capture's wire order is
-        // `GREASE, 0904, 0905, 0906, 0403, 0804, 0401, 0503, 0805, 0501,
-        // 0806, 0601`; the GREASE slot is driven by `greaseSignatureAlgorithms`.
+        // Chrome 158 advertises the ML-DSA schemes (FIPS 204) first, after a
+        // GREASE value, then the eight schemes the older profiles carry. The
+        // capture's wire order is `GREASE, 0904, 0905, 0906, 0403, 0804, 0401,
+        // 0503, 0805, 0501, 0806, 0601`; the GREASE slot is driven by
+        // `greaseSignatureAlgorithms`. The stack advertises mldsa44/65/87 for
+        // parity with Chrome 158 but cannot verify an ML-DSA signature yet —
+        // that is @browsercore/tls's documented gap, not a profile matter.
         signatureAlgorithms: [
-            "rsa_pss_pss_sha256",
-            "rsa_pss_pss_sha384",
-            "rsa_pss_pss_sha512",
+            "mldsa44",
+            "mldsa65",
+            "mldsa87",
             "ecdsa_secp256r1_sha256",
             "rsa_pss_rsae_sha256",
             "rsa_pkcs1_sha256",

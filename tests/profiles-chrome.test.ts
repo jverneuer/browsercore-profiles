@@ -530,10 +530,11 @@ describe("chrome-158 — real Chrome 158.0.8127.91 capture", () => {
     });
 
     it("offers the 11 captured signature algorithms in wire order, GREASE aside", () => {
+        // mldsa44/65/87 are ML-DSA (FIPS 204), per draft-ietf-tls-mldsa-06 §3.
         expect(chrome158.tls.signatureAlgorithms).toEqual([
-            "rsa_pss_pss_sha256",
-            "rsa_pss_pss_sha384",
-            "rsa_pss_pss_sha512",
+            "mldsa44",
+            "mldsa65",
+            "mldsa87",
             "ecdsa_secp256r1_sha256",
             "rsa_pss_rsae_sha256",
             "rsa_pkcs1_sha256",

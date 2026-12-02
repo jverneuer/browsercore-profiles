@@ -11,8 +11,10 @@
  *      holds in both directions).
  *   2. String literals accepted without casts — the brand removal must not
  *      ripple to consumers (fetch/tls/browsersmith pass literals).
- *   3. RegisteredProfileId (declared locally — contracts does not export the
- *      name at its package root) never drifts from the registry data.
+ *   3. RegisteredProfileId (declared locally — contracts has exported the
+ *      name at its package root since 0.2.7; the local declaration stays
+ *      until the switch is made deliberately) never drifts from the registry
+ *      data.
  *
  * The type-level assertions are enforced by the dual typecheck gate
  * (`tsc -p tsconfig.test.json`): a shape regression fails `npm run typecheck`.

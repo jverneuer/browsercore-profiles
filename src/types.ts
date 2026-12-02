@@ -16,14 +16,15 @@
 // widened so runtime-registered custom ids (registerProfile) stay assignable
 // while known ids keep literal autocomplete and typo-flagging.
 //
-// contracts exports ProfileId from its package root but deliberately NOT
-// RegisteredProfileId alone ("deliberately NOT exported alone", models.ts),
-// so the closed set is declared below — identical to contracts' union,
-// which is itself derived from this package's registry (the registry is the
-// source; contracts mirrors it for its own BrowserProfile.id). When a future
-// contracts release exports RegisteredProfileId at its root, delete the
-// local declaration and re-export it beside ProfileId (one-line change;
-// tests/canonical-id.test.ts already pins set equality with the registry).
+// contracts exports ProfileId and — since contracts 0.2.7 (src/index.ts) —
+// RegisteredProfileId from its package root. The closed set is still
+// declared below — identical to contracts' union, which is itself derived
+// from this package's registry (the registry is the source; contracts
+// mirrors it for its own BrowserProfile.id). Re-exporting contracts'
+// RegisteredProfileId beside ProfileId instead of the local declaration is
+// a one-line change (tests/canonical-id.test.ts already pins set equality
+// with the registry); until that switch is made deliberately, the local
+// declaration stays this package's single source.
 //
 // The branded local definition (`string & { __brand: "ProfileId" }`) that
 // used to live here is removed: consumers (fetch, tls, browsersmith) pass

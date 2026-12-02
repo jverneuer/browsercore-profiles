@@ -11,7 +11,9 @@
  *     `771,4866...47-53,43-13-11-18-0-65037-27-23-10-45-17513-16-5-35-51-65281,29-23-24,0`
  *     peetprint `...|13-65037-17513-45-18-35-27-0-5-11-23-51-43-65281-10-16-GREASE-GREASE`.
  *   - chrome-124 (proxy for chrome-128): groups `GREASE-25497-29-23-24`
- *     (X25519Kyber768), app_settings 17513.
+ *     (X25519Kyber768), app_settings 17513. chrome-128 deliberately offers
+ *     X25519MLKEM768 instead of the draft group (no Kyber backend,
+ *     jverneuer/browsercore-tls#127); everything else follows the capture.
  *   - chrome-131 / chrome-133a / chrome-136 (proxies for chrome-140):
  *     groups `GREASE-4588-29-23-24` (X25519MLKEM768), app_settings 17613.
  *   - chrome-131 oracle capture (browsercore-testing/captures/chrome-131/
@@ -172,11 +174,17 @@ describe("chrome profiles — supported groups", () => {
         expect(chrome.chrome120.tls.keyShareGroups).toEqual(["x25519", "secp256r1", "secp384r1"]);
     });
 
-    it("chrome-128 adds the X25519Kyber768 hybrid group (chrome-124+)", () => {
-        // chrome-124 capture: groups GREASE-25497-29-23-24. chrome-128 sits between
-        // 124 and the MLKEM switch at 131, so it carries the draft Kyber group.
-        expect(chrome.chrome128.tls.keyShareGroups).toEqual([
-            "X25519Kyber768",
+    it("chrome-128 offers X25519MLKEM768 in place of the draft X25519Kyber768 group", () => {
+        // Real chrome-124..130 advertise AND share X25519Kyber768 (0x6399, a
+        // 1216-byte hybrid share). There is no Kyber backend here, and the
+        // group must not be offered without one (jverneuer/browsercore-tls#127):
+        // a classical-only share under the hybrid id is rejected with
+        // decode_error, and advertising the group without a share makes servers
+        // that prefer it send a HelloRetryRequest for it. The final ML-KEM
+        // hybrid takes its place: the same share shape, two other group ids.
+        expect(chrome.chrome128.tls.keyShareGroups).toEqual(["X25519MLKEM768", "x25519"]);
+        expect(chrome.chrome128.tls.keyShareAdvertisedGroups).toEqual([
+            "X25519MLKEM768",
             "x25519",
             "secp256r1",
             "secp384r1",
@@ -209,7 +217,9 @@ describe("chrome profiles — supported groups", () => {
     it("the new hybrid groups project to correct IANA codes", () => {
         expect(NAMED_GROUP_CODES["X25519Kyber768"]).toBe(0x6399);
         expect(NAMED_GROUP_CODES["X25519MLKEM768"]).toBe(0x11ec);
-        expect(expectedWire(chrome.chrome128).keyShareGroups[0]).toBe(0x6399);
+        // chrome-128 deliberately does not carry the draft group (see above).
+        expect(expectedWire(chrome.chrome128).keyShareGroups[0]).toBe(0x11ec);
+        expect(expectedWire(chrome.chrome128).keyShareAdvertisedGroups).not.toContain(0x6399);
         expect(expectedWire(chrome.chrome140).keyShareGroups[0]).toBe(0x11ec);
     });
 

@@ -1,0 +1,774 @@
+{
+  "meta": {
+    "capturedAt": "2026-12-02T15:47:07.935Z",
+    "chrome": {
+      "path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "version": "158.0.8127.91",
+      "platform": "macOS arm64",
+      "headlessMode": "--headless=new",
+      "flags": [
+        "--headless=new",
+        "--ignore-certificate-errors",
+        "--user-data-dir=<scratch>",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-gpu",
+        "--no-proxy-server"
+      ]
+    },
+    "servers": {
+      "sink": 59830,
+      "h2": 59831,
+      "h1": 59832
+    }
+  },
+  "conn": "c4-s3yfre",
+  "ts": "2026-12-02T14:58:54.453Z",
+  "clientHello": {
+    "legacyVersion": "0x0303",
+    "random": "601671fa13cb0ad6fc164dda0ea8a6888724373f2e6d4c6711ee003f4b5ac7a4",
+    "sessionIdLength": 32,
+    "sessionId": "3532ab11506b3fcc0168f0b94a9e99507b55ea9b51872315784b88ca10d0de4b",
+    "cipherSuites": [
+      {
+        "code": 39578,
+        "codeHex": "0x9a9a",
+        "name": null,
+        "grease": true
+      },
+      {
+        "code": 4865,
+        "codeHex": "0x1301",
+        "name": "TLS_AES_128_GCM_SHA256",
+        "grease": false
+      },
+      {
+        "code": 4866,
+        "codeHex": "0x1302",
+        "name": "TLS_AES_256_GCM_SHA384",
+        "grease": false
+      },
+      {
+        "code": 4867,
+        "codeHex": "0x1303",
+        "name": "TLS_CHACHA20_POLY1305_SHA256",
+        "grease": false
+      },
+      {
+        "code": 49195,
+        "codeHex": "0xc02b",
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "grease": false
+      },
+      {
+        "code": 49199,
+        "codeHex": "0xc02f",
+        "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "grease": false
+      },
+      {
+        "code": 49196,
+        "codeHex": "0xc02c",
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "grease": false
+      },
+      {
+        "code": 49200,
+        "codeHex": "0xc030",
+        "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "grease": false
+      },
+      {
+        "code": 52393,
+        "codeHex": "0xcca9",
+        "name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "grease": false
+      },
+      {
+        "code": 52392,
+        "codeHex": "0xcca8",
+        "name": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "grease": false
+      },
+      {
+        "code": 49171,
+        "codeHex": "0xc013",
+        "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+        "grease": false
+      },
+      {
+        "code": 49172,
+        "codeHex": "0xc014",
+        "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+        "grease": false
+      },
+      {
+        "code": 156,
+        "codeHex": "0x009c",
+        "name": "TLS_RSA_WITH_AES_128_GCM_SHA256",
+        "grease": false
+      },
+      {
+        "code": 157,
+        "codeHex": "0x009d",
+        "name": "TLS_RSA_WITH_AES_256_GCM_SHA384",
+        "grease": false
+      },
+      {
+        "code": 47,
+        "codeHex": "0x002f",
+        "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+        "grease": false
+      },
+      {
+        "code": 53,
+        "codeHex": "0x0035",
+        "name": "TLS_RSA_WITH_AES_256_CBC_SHA",
+        "grease": false
+      }
+    ],
+    "cipherSuitesWireOrder": [
+      "GREASE(0x9a9a)",
+      "TLS_AES_128_GCM_SHA256",
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+      "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+      "TLS_RSA_WITH_AES_128_GCM_SHA256",
+      "TLS_RSA_WITH_AES_256_GCM_SHA384",
+      "TLS_RSA_WITH_AES_128_CBC_SHA",
+      "TLS_RSA_WITH_AES_256_CBC_SHA"
+    ],
+    "compressionMethods": "00",
+    "extensionsLength": 1899,
+    "extensions": [
+      {
+        "type": 60138,
+        "typeHex": "0xeaea",
+        "name": null,
+        "grease": true,
+        "length": 0,
+        "bodyHex": "",
+        "parsed": {
+          "kind": "grease"
+        }
+      },
+      {
+        "type": 43,
+        "typeHex": "0x002b",
+        "name": "supported_versions",
+        "grease": false,
+        "length": 7,
+        "bodyHex": "061a1a03040303",
+        "parsed": {
+          "listLength": 6,
+          "versions": [
+            {
+              "code": 6682,
+              "codeHex": "0x1a1a",
+              "name": null,
+              "grease": true
+            },
+            {
+              "code": 772,
+              "codeHex": "0x0304",
+              "name": "TLS 1.3",
+              "grease": false
+            },
+            {
+              "code": 771,
+              "codeHex": "0x0303",
+              "name": "TLS 1.2",
+              "grease": false
+            }
+          ]
+        }
+      },
+      {
+        "type": 23,
+        "typeHex": "0x0017",
+        "name": "extended_master_secret",
+        "grease": false,
+        "length": 0,
+        "bodyHex": "",
+        "parsed": {
+          "kind": "empty_or_opaque",
+          "note": "body is opaque; length 0"
+        }
+      },
+      {
+        "type": 65037,
+        "typeHex": "0xfe0d",
+        "name": "encrypted_client_hello",
+        "grease": false,
+        "length": 282,
+        "bodyHex": "00000100013e0020a36b17d56642c48db3420a43f43d8fb99cae39089c8bf5dfe9b9ed284921f84c00f0ed26bf1647c48ae78869fec6a5f6e337b290355e8d639ca031c7cd31ac400aaa07ee59ca26b123667e7b9d2ad7381ec9df4fd391b8be517bd16c31d1f49593c882d59bafff48e4451867e60435cc50ffd1dcf8aa26c05c1c9cdfffe8fc7cd409ae9415b283482bc50f366be58239dfc05c26ca0e9d480ae95876b9cae94ad1023c1c9b431e597f48bba353d4d4b4bee0be94e167cf75a34581484d7cc2c2d4062088b8e4f0c608bd9776a70467b7dc244f0d704b8d0819de22f3514f7f56874889c813c88bdf288a32896eb63f8749218fbb709dcd9516c0cba7e99fd1f6d4109bda69455b4628893cbd7dcbef9a95a6",
+        "parsed": {
+          "kind": "ech_grease_shape",
+          "prefixHex": "00000100013e",
+          "configId": 62,
+          "encLength": 32,
+          "encHex": "a36b17d56642c48db3420a43f43d8fb99cae39089c8bf5dfe9b9ed284921f84c",
+          "payloadLength": 240,
+          "payloadHex": "ed26bf1647c48ae78869fec6a5f6e337b290355e8d639ca031c7cd31ac400aaa07ee59ca26b123667e7b9d2ad7381ec9df4fd391b8be517bd16c31d1f49593c882d59bafff48e4451867e60435cc50ffd1dcf8aa26c05c1c9cdfffe8fc7cd409ae9415b283482bc50f366be58239dfc05c26ca0e9d480ae95876b9cae94ad1023c1c9b431e597f48bba353d4d4b4bee0be94e167cf75a34581484d7cc2c2d4062088b8e4f0c608bd9776a70467b7dc244f0d704b8d0819de22f3514f7f56874889c813c88bdf288a32896eb63f8749218fbb709dcd9516c0cba7e99fd1f6d4109bda69455b4628893cbd7dcbef9a95a6",
+          "note": "body is opaque ciphertext; only the documented shape is decoded"
+        }
+      },
+      {
+        "type": 11,
+        "typeHex": "0x000b",
+        "name": "ec_point_formats",
+        "grease": false,
+        "length": 2,
+        "bodyHex": "0100",
+        "parsed": {
+          "listLength": 1,
+          "pointFormats": [
+            0
+          ]
+        }
+      },
+      {
+        "type": 65281,
+        "typeHex": "0xff01",
+        "name": "renegotiation_info",
+        "grease": false,
+        "length": 1,
+        "bodyHex": "00",
+        "parsed": {
+          "kind": "renegotiation_info",
+          "renegotiatedConnectionHex": "00"
+        }
+      },
+      {
+        "type": 13,
+        "typeHex": "0x000d",
+        "name": "signature_algorithms",
+        "grease": false,
+        "length": 26,
+        "bodyHex": "00188a8a09040905090604030804040105030805050108060601",
+        "parsed": {
+          "listLength": 24,
+          "signatureAlgorithms": [
+            {
+              "code": 35466,
+              "codeHex": "0x8a8a",
+              "name": null,
+              "grease": true
+            },
+            {
+              "code": 2308,
+              "codeHex": "0x0904",
+              "name": "mldsa44",
+              "grease": false
+            },
+            {
+              "code": 2309,
+              "codeHex": "0x0905",
+              "name": "mldsa65",
+              "grease": false
+            },
+            {
+              "code": 2310,
+              "codeHex": "0x0906",
+              "name": "mldsa87",
+              "grease": false
+            },
+            {
+              "code": 1027,
+              "codeHex": "0x0403",
+              "name": "ecdsa_secp256r1_sha256",
+              "grease": false
+            },
+            {
+              "code": 2052,
+              "codeHex": "0x0804",
+              "name": "rsa_pss_rsae_sha256",
+              "grease": false
+            },
+            {
+              "code": 1025,
+              "codeHex": "0x0401",
+              "name": "rsa_pkcs1_sha256",
+              "grease": false
+            },
+            {
+              "code": 1283,
+              "codeHex": "0x0503",
+              "name": "ecdsa_secp384r1_sha384",
+              "grease": false
+            },
+            {
+              "code": 2053,
+              "codeHex": "0x0805",
+              "name": "rsa_pss_rsae_sha384",
+              "grease": false
+            },
+            {
+              "code": 1281,
+              "codeHex": "0x0501",
+              "name": "rsa_pkcs1_sha384",
+              "grease": false
+            },
+            {
+              "code": 2054,
+              "codeHex": "0x0806",
+              "name": "rsa_pss_rsae_sha512",
+              "grease": false
+            },
+            {
+              "code": 1537,
+              "codeHex": "0x0601",
+              "name": "rsa_pkcs1_sha512",
+              "grease": false
+            }
+          ]
+        }
+      },
+      {
+        "type": 16,
+        "typeHex": "0x0010",
+        "name": "application_protocol_negotiation",
+        "grease": false,
+        "length": 14,
+        "bodyHex": "000c02683208687474702f312e31",
+        "parsed": {
+          "listLength": 12,
+          "protocols": [
+            "h2",
+            "http/1.1"
+          ]
+        }
+      },
+      {
+        "type": 17613,
+        "typeHex": "0x44cd",
+        "name": "application_settings",
+        "grease": false,
+        "length": 5,
+        "bodyHex": "0003026832",
+        "parsed": {
+          "listLength": 3,
+          "protocols": [
+            "h2"
+          ]
+        }
+      },
+      {
+        "type": 45,
+        "typeHex": "0x002d",
+        "name": "psk_key_exchange_modes",
+        "grease": false,
+        "length": 2,
+        "bodyHex": "0101",
+        "parsed": {
+          "listLength": 1,
+          "modes": [
+            1
+          ]
+        }
+      },
+      {
+        "type": 27,
+        "typeHex": "0x001b",
+        "name": "compress_certificate",
+        "grease": false,
+        "length": 3,
+        "bodyHex": "020002",
+        "parsed": {
+          "listLength": 2,
+          "algorithms": [
+            "0x0002"
+          ]
+        }
+      },
+      {
+        "type": 10,
+        "typeHex": "0x000a",
+        "name": "supported_groups",
+        "grease": false,
+        "length": 12,
+        "bodyHex": "000afafa11ec001d00170018",
+        "parsed": {
+          "listLength": 10,
+          "groups": [
+            {
+              "code": 64250,
+              "codeHex": "0xfafa",
+              "name": null,
+              "grease": true
+            },
+            {
+              "code": 4588,
+              "codeHex": "0x11ec",
+              "name": "X25519MLKEM768",
+              "grease": false
+            },
+            {
+              "code": 29,
+              "codeHex": "0x001d",
+              "name": "x25519",
+              "grease": false
+            },
+            {
+              "code": 23,
+              "codeHex": "0x0017",
+              "name": "secp256r1",
+              "grease": false
+            },
+            {
+              "code": 24,
+              "codeHex": "0x0018",
+              "name": "secp384r1",
+              "grease": false
+            }
+          ]
+        }
+      },
+      {
+        "type": 5,
+        "typeHex": "0x0005",
+        "name": "status_request",
+        "grease": false,
+        "length": 5,
+        "bodyHex": "0100000000",
+        "parsed": {
+          "statusType": 1,
+          "responderIdHex": "",
+          "extensionHex": ""
+        }
+      },
+      {
+        "type": 35,
+        "typeHex": "0x0023",
+        "name": "session_ticket",
+        "grease": false,
+        "length": 0,
+        "bodyHex": "",
+        "parsed": {
+          "kind": "opaque",
+          "note": "session ticket data (opaque); length 0"
+        }
+      },
+      {
+        "type": 18,
+        "typeHex": "0x0012",
+        "name": "signed_certificate_timestamp",
+        "grease": false,
+        "length": 0,
+        "bodyHex": "",
+        "parsed": {
+          "kind": "empty_or_opaque",
+          "note": "body is opaque; length 0"
+        }
+      },
+      {
+        "type": 51,
+        "typeHex": "0x0033",
+        "name": "key_share",
+        "grease": false,
+        "length": 1263,
+        "bodyHex": "04edfafa00010011ec04c0c45c28218a0e7302977e9526adbb0ee783afc07a83d0fca8ef8a78aff76e233b247506ced05a6e6ca10c44d00218bb410ee11bc255aa80774574bb864e37a1779b1c8ea85dff25507a9094f5a7c2119b4f33fb1175d7440ae49a452892389067f1b7339dc32319128b81f2458f851659c69d69e62771558846ea0ff3669b627253c9b98aba51c235c34981c81abc86909730524bf81e29dc02eae25cd96838f216547a42720e8236764a301e7c5b9c76bcd63516a1165e72680e97c493dd726f3baa5d97e05a0e315ab0584177249a79e358c5b23de0f765a7d4c788a5515f40757ec3659773abd0f22c9f327e7f3b7b52e7206e5b00c4b03d9d0c204297a169270c3d852e5e3195ef3343dc4a6220b690b0c9152e69c0666477efa254ef7b034d805db844a1bfc61937783bde53655ca439961836f8e41d63db29fa08c2a407cd04f426a735931aa20b247c2782896e0729af01965d89d16b1f201275fc5f9cb780813b8a3a3999cfcc518fd537f49a74aa7830cef52c9e320b19900661da9ef8c70c759a09c09c461903cd8fe2c4d23ba41a70c60646c6217334e98284a68b0760d672d467a815426cbc961a890063aa694fb9c4ade099a860753440baab023398d5bc937a357c0632344213b85fc1923917b608f92f9c4c4edb670b01dab3298c2d82c0bcb18b8f8d5b32c7554dde41578a86b74e0c57d35a27d9704000940f63b1195ea4bf6e30268d76cb217ba034c243c230b908c765a05a6d92a79c2d7aa369492c71a349e222327eec596b6c2f36944510c7312f8146b1b31b68625d54a615d72057c7f23ece3087bb66ac653a2e767a928f986753457d22f4c829072912d82bdd6332dff6cb92300203db0340cca5af1a7305f370d29ca46bba0b1c69819f5b612ff1a2c0e4a70c634a186296c6b320c0e3c9712ab2011679f6e23063dc20fd823cb116b17b6c495548518bd242f1283cb1a51753708f87581376f75cba3a606d2a2dd3200701f69308e9b1e2606168e65230652ad7bbc6d4a71b808984ac64237022a39bba82d6b7024f96a2ab25c05470bc941bb2483c426b0bbe5dfb463964b9fac250acf8c4b99597588c16112c82777788d9820b1c933b3ae6c9dafa7a7e259a2f9477c91652f4390c9044cc0179441353370e2ba74e2b6deba65d737b0f52794524a37a5a723a3a7533a3da382ce5357ed2582690a3ab81aff4e37530938d9d8971681445adf1422f1a6a75bb662c9658a9e29695db76238a8949f62ecfeb8fa2f90ca504c62808af66a9338c76c28078a434f5771cabce5f50b31c223170f944067a8726a3541a8564447c84f263b165e454ec30320b9a59954c10ddcbbda5dcc2ab3373611913592b6875713cb7cc5ae5f570be2c714b85ba449260b8e033da270093794ec21b8e59320695fb43d840c97f82ba90903973cc964db510e104bfbbb36ca0061765133375957a32891e79f66a5f58990b1639f757a68123a47862a85e4a891008c8bca93f5c360fc8646c75a731b5dcc3a8e09b6aa3c331a26492708f48319229ba8d68d14ba88868cc40184d79c538d7702e017725723916174f6eb6b4de2c558475b7f614bf40349fab46cbeadaa895d522575217d4fbbd309c88ab84bbb6b72d7c81e780af75fb997dbe756c74a3237b30bcaec6eb1f916c8abb418c0808e0aa6fd24cf5d331fe4a0b5bd927cdefd1764f001d002039cefd0179627c017d6ed048628b3a30f34d98eb6133f98aabe184bdea716462",
+        "parsed": {
+          "listLength": 1261,
+          "keyShares": [
+            {
+              "groupCode": 64250,
+              "groupCodeHex": "0xfafa",
+              "groupName": null,
+              "keyLength": 1,
+              "keyHex": "00",
+              "grease": true
+            },
+            {
+              "groupCode": 4588,
+              "groupCodeHex": "0x11ec",
+              "groupName": "X25519MLKEM768",
+              "keyLength": 1216,
+              "keyHex": "c45c28218a0e7302977e9526adbb0ee783afc07a83d0fca8ef8a78aff76e233b247506ced05a6e6ca10c44d00218bb410ee11bc255aa80774574bb864e37a1779b1c8ea85dff25507a9094f5a7c2119b4f33fb1175d7440ae49a452892389067f1b7339dc32319128b81f2458f851659c69d69e62771558846ea0ff3669b627253c9b98aba51c235c34981c81abc86909730524bf81e29dc02eae25cd96838f216547a42720e8236764a301e7c5b9c76bcd63516a1165e72680e97c493dd726f3baa5d97e05a0e315ab0584177249a79e358c5b23de0f765a7d4c788a5515f40757ec3659773abd0f22c9f327e7f3b7b52e7206e5b00c4b03d9d0c204297a169270c3d852e5e3195ef3343dc4a6220b690b0c9152e69c0666477efa254ef7b034d805db844a1bfc61937783bde53655ca439961836f8e41d63db29fa08c2a407cd04f426a735931aa20b247c2782896e0729af01965d89d16b1f201275fc5f9cb780813b8a3a3999cfcc518fd537f49a74aa7830cef52c9e320b19900661da9ef8c70c759a09c09c461903cd8fe2c4d23ba41a70c60646c6217334e98284a68b0760d672d467a815426cbc961a890063aa694fb9c4ade099a860753440baab023398d5bc937a357c0632344213b85fc1923917b608f92f9c4c4edb670b01dab3298c2d82c0bcb18b8f8d5b32c7554dde41578a86b74e0c57d35a27d9704000940f63b1195ea4bf6e30268d76cb217ba034c243c230b908c765a05a6d92a79c2d7aa369492c71a349e222327eec596b6c2f36944510c7312f8146b1b31b68625d54a615d72057c7f23ece3087bb66ac653a2e767a928f986753457d22f4c829072912d82bdd6332dff6cb92300203db0340cca5af1a7305f370d29ca46bba0b1c69819f5b612ff1a2c0e4a70c634a186296c6b320c0e3c9712ab2011679f6e23063dc20fd823cb116b17b6c495548518bd242f1283cb1a51753708f87581376f75cba3a606d2a2dd3200701f69308e9b1e2606168e65230652ad7bbc6d4a71b808984ac64237022a39bba82d6b7024f96a2ab25c05470bc941bb2483c426b0bbe5dfb463964b9fac250acf8c4b99597588c16112c82777788d9820b1c933b3ae6c9dafa7a7e259a2f9477c91652f4390c9044cc0179441353370e2ba74e2b6deba65d737b0f52794524a37a5a723a3a7533a3da382ce5357ed2582690a3ab81aff4e37530938d9d8971681445adf1422f1a6a75bb662c9658a9e29695db76238a8949f62ecfeb8fa2f90ca504c62808af66a9338c76c28078a434f5771cabce5f50b31c223170f944067a8726a3541a8564447c84f263b165e454ec30320b9a59954c10ddcbbda5dcc2ab3373611913592b6875713cb7cc5ae5f570be2c714b85ba449260b8e033da270093794ec21b8e59320695fb43d840c97f82ba90903973cc964db510e104bfbbb36ca0061765133375957a32891e79f66a5f58990b1639f757a68123a47862a85e4a891008c8bca93f5c360fc8646c75a731b5dcc3a8e09b6aa3c331a26492708f48319229ba8d68d14ba88868cc40184d79c538d7702e017725723916174f6eb6b4de2c558475b7f614bf40349fab46cbeadaa895d522575217d4fbbd309c88ab84bbb6b72d7c81e780af75fb997dbe756c74a3237b30bcaec6eb1f916c8abb418c0808e0aa6fd24cf5d331fe4a0b5bd927cdefd1764f",
+              "grease": false
+            },
+            {
+              "groupCode": 29,
+              "groupCodeHex": "0x001d",
+              "groupName": "x25519",
+              "keyLength": 32,
+              "keyHex": "39cefd0179627c017d6ed048628b3a30f34d98eb6133f98aabe184bdea716462",
+              "grease": false
+            }
+          ]
+        }
+      },
+      {
+        "type": 51764,
+        "typeHex": "0xca34",
+        "name": "trust_anchors",
+        "grease": false,
+        "length": 186,
+        "bodyHex": "00b80582df1302010582df1302060582df13020d0582df13020e0582df13020f0582df1302120582df1302130582df13021408839a648c9b2d010708839a648c9b2d010808839a648c9b2d010908839a648c9b2d010a08839a648c9b2d010b08839a648c9b2d010c08839a648c9b2d010d08839a648c9b2d011208839a648c9b2d011304d679090104d679090404d679090504d679090604d679090704d679090804d679090a04d679090b04d679090c04d679090d04d679090f",
+        "parsed": {
+          "kind": "trust_anchor_ids",
+          "listLength": 184,
+          "entryCount": 28,
+          "entries": [
+            {
+              "index": 0,
+              "length": 5,
+              "bodyHex": "82df130201"
+            },
+            {
+              "index": 1,
+              "length": 5,
+              "bodyHex": "82df130206"
+            },
+            {
+              "index": 2,
+              "length": 5,
+              "bodyHex": "82df13020d"
+            },
+            {
+              "index": 3,
+              "length": 5,
+              "bodyHex": "82df13020e"
+            },
+            {
+              "index": 4,
+              "length": 5,
+              "bodyHex": "82df13020f"
+            },
+            {
+              "index": 5,
+              "length": 5,
+              "bodyHex": "82df130212"
+            },
+            {
+              "index": 6,
+              "length": 5,
+              "bodyHex": "82df130213"
+            },
+            {
+              "index": 7,
+              "length": 5,
+              "bodyHex": "82df130214"
+            },
+            {
+              "index": 8,
+              "length": 8,
+              "bodyHex": "839a648c9b2d0107"
+            },
+            {
+              "index": 9,
+              "length": 8,
+              "bodyHex": "839a648c9b2d0108"
+            },
+            {
+              "index": 10,
+              "length": 8,
+              "bodyHex": "839a648c9b2d0109"
+            },
+            {
+              "index": 11,
+              "length": 8,
+              "bodyHex": "839a648c9b2d010a"
+            },
+            {
+              "index": 12,
+              "length": 8,
+              "bodyHex": "839a648c9b2d010b"
+            },
+            {
+              "index": 13,
+              "length": 8,
+              "bodyHex": "839a648c9b2d010c"
+            },
+            {
+              "index": 14,
+              "length": 8,
+              "bodyHex": "839a648c9b2d010d"
+            },
+            {
+              "index": 15,
+              "length": 8,
+              "bodyHex": "839a648c9b2d0112"
+            },
+            {
+              "index": 16,
+              "length": 8,
+              "bodyHex": "839a648c9b2d0113"
+            },
+            {
+              "index": 17,
+              "length": 4,
+              "bodyHex": "d6790901"
+            },
+            {
+              "index": 18,
+              "length": 4,
+              "bodyHex": "d6790904"
+            },
+            {
+              "index": 19,
+              "length": 4,
+              "bodyHex": "d6790905"
+            },
+            {
+              "index": 20,
+              "length": 4,
+              "bodyHex": "d6790906"
+            },
+            {
+              "index": 21,
+              "length": 4,
+              "bodyHex": "d6790907"
+            },
+            {
+              "index": 22,
+              "length": 4,
+              "bodyHex": "d6790908"
+            },
+            {
+              "index": 23,
+              "length": 4,
+              "bodyHex": "d679090a"
+            },
+            {
+              "index": 24,
+              "length": 4,
+              "bodyHex": "d679090b"
+            },
+            {
+              "index": 25,
+              "length": 4,
+              "bodyHex": "d679090c"
+            },
+            {
+              "index": 26,
+              "length": 4,
+              "bodyHex": "d679090d"
+            },
+            {
+              "index": 27,
+              "length": 4,
+              "bodyHex": "d679090f"
+            }
+          ],
+          "entryLengthHistogram": {
+            "4": 11,
+            "5": 8,
+            "8": 9
+          },
+          "note": "outer uint16 length then a sequence of uint8-length-prefixed entries; semantics of each entry not derivable from the bytes"
+        }
+      },
+      {
+        "type": 0,
+        "typeHex": "0x0000",
+        "name": "server_name",
+        "grease": false,
+        "length": 14,
+        "bodyHex": "000c0000096c6f63616c686f7374",
+        "parsed": {
+          "listLength": 12,
+          "serverNames": [
+            {
+              "type": 0,
+              "name": "localhost"
+            }
+          ]
+        }
+      },
+      {
+        "type": 51914,
+        "typeHex": "0xcaca",
+        "name": null,
+        "grease": true,
+        "length": 1,
+        "bodyHex": "00",
+        "parsed": {
+          "kind": "grease"
+        }
+      }
+    ],
+    "extensionOrderWire": [
+      "0xeaea",
+      "0x002b",
+      "0x0017",
+      "0xfe0d",
+      "0x000b",
+      "0xff01",
+      "0x000d",
+      "0x0010",
+      "0x44cd",
+      "0x002d",
+      "0x001b",
+      "0x000a",
+      "0x0005",
+      "0x0023",
+      "0x0012",
+      "0x0033",
+      "0xca34",
+      "0x0000",
+      "0xcaca"
+    ],
+    "nonGreaseExtensionOrder": [
+      "0x002b",
+      "0x0017",
+      "0xfe0d",
+      "0x000b",
+      "0xff01",
+      "0x000d",
+      "0x0010",
+      "0x44cd",
+      "0x002d",
+      "0x001b",
+      "0x000a",
+      "0x0005",
+      "0x0023",
+      "0x0012",
+      "0x0033",
+      "0xca34",
+      "0x0000"
+    ],
+    "greaseExtensionOrder": [
+      "0xeaea",
+      "0xcaca"
+    ],
+    "greaseValues": {
+      "cipherSuites": [
+        "0x9a9a"
+      ],
+      "extensions": [
+        "0xeaea",
+        "0xcaca"
+      ],
+      "supportedVersions": [
+        "0x1a1a"
+      ],
+      "supportedGroups": [
+        "0xfafa"
+      ],
+      "keyShare": [
+        "0xfafa"
+      ],
+      "signatureAlgorithms": [
+        "0x8a8a"
+      ]
+    },
+    "allGreaseValues": [
+      "0x1a1a",
+      "0x8a8a",
+      "0x9a9a",
+      "0xcaca",
+      "0xeaea",
+      "0xfafa"
+    ],
+    "greaseCoincideWithinConnection": false
+  },
+  "note": "Copied from the capture; the parsed signature-algorithm names follow the IANA TLS SignatureScheme registry (mldsa44/65/87 at 0x0904/0x0905/0x0906, ML-DSA-44/65/87 per draft-ietf-tls-mldsa-06). The wire codes and all other bytes are the capture's."
+}

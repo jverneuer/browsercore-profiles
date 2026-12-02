@@ -14,6 +14,8 @@
  * │ named-groups.ts, signature-schemes.ts, versions.ts). This is            │
  * │ intentional — no dependency between the two packages. When adding a     │
  * │ new cipher suite, named group, or signature scheme, update BOTH copies. │
+ * │ (@browsercore/tls's signature-schemes.ts copy is in development; the    │
+ * │ three mldsa* names are this package's to add first.)                     │
  * │ The IANA TLS registries barely change (once every few years), so the    │
  * │ maintenance cost of two copies is lower than a shared package.          │
  * └─────────────────────────────────────────────────────────────────────────┘
@@ -108,6 +110,19 @@ export const SIGNATURE_SCHEME_CODES: Readonly<Record<string, number>> = {
     rsa_pss_rsae_sha256: 0x0804,
     rsa_pss_rsae_sha384: 0x0805,
     rsa_pss_rsae_sha512: 0x0806,
+    // Chrome 158 offers these three at the head of signature_algorithms (after
+    // a GREASE value). They are the post-quantum ML-DSA (FIPS 204)
+    // SignatureSchemes, not RSA-PSS: draft-ietf-tls-mldsa-06 §3 Table 1 maps
+    // mldsa44(0x0904), mldsa65(0x0905), mldsa87(0x0906) to ML-DSA-44/65/87, and
+    // its IANA table registers the same names and codes. BoringSSL main spells
+    // them SSL_SIGN_ML_DSA_44 0x0904, SSL_SIGN_ML_DSA_65 0x0905,
+    // SSL_SIGN_ML_DSA_87 0x0906 (include/openssl/ssl.h). The IANA TLS
+    // SignatureScheme registry carries mldsa44/65/87 at 0x0904/0x0905/0x0906.
+    // This stack advertises them for parity with Chrome 158 but cannot verify
+    // an ML-DSA signature yet — that is @browsercore/tls's documented gap.
+    mldsa44: 0x0904,
+    mldsa65: 0x0905,
+    mldsa87: 0x0906,
     rsa_pkcs1_sha256: 0x0401,
     rsa_pkcs1_sha384: 0x0501,
     rsa_pkcs1_sha512: 0x0601,

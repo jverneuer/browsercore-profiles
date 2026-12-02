@@ -97,6 +97,16 @@ describe("SIGNATURE_SCHEME_CODES", () => {
         expect(SIGNATURE_SCHEME_CODES["rsa_pkcs1_sha1"]).toBe(0x0201);
         expect(SIGNATURE_SCHEME_CODES["ed25519"]).toBe(0x0807);
     });
+
+    it("maps the three Chrome 158 ML-DSA schemes to their captured codes", () => {
+        // Real Chrome 158.0.8127.91 offers these at the head of
+        // signature_algorithms (after a GREASE value). draft-ietf-tls-mldsa-06
+        // §3 Table 1 and the IANA TLS SignatureScheme registry name them
+        // mldsa44/65/87 at 0x0904/0x0905/0x0906 (ML-DSA-44/65/87, FIPS 204).
+        expect(SIGNATURE_SCHEME_CODES["mldsa44"]).toBe(0x0904);
+        expect(SIGNATURE_SCHEME_CODES["mldsa65"]).toBe(0x0905);
+        expect(SIGNATURE_SCHEME_CODES["mldsa87"]).toBe(0x0906);
+    });
 });
 
 describe("VERSION_CODES", () => {

@@ -52,6 +52,7 @@ export type RegisteredProfileId =
     | "chrome-120"
     | "chrome-128"
     | "chrome-140"
+    | "chrome-158"
     | "edge-120"
     | "edge-128"
     | "firefox-120"
@@ -104,6 +105,36 @@ export interface TlsProfile {
     readonly keyShareAdvertisedGroups?: readonly string[];
     /** Signature algorithms offered. */
     readonly signatureAlgorithms: readonly string[];
+    /**
+     * Extensions this stack does not interpret, sent verbatim on the wire.
+     *
+     * Each entry's `type` is the ExtensionType code and `body` is the extension
+     * data as lowercase hex (an empty string is a valid empty body). The wire
+     * position is the entry's position in {@link extensionOrder}: every `type`
+     * listed here must also appear there. The stack encodes the types it knows
+     * from the other fields, so an opaque `type` must not collide with one of
+     * those (see validate.ts for the enforced set).
+     *
+     * Cross-repo contract field: the name `opaqueExtensions` is fixed, and the
+     * body is hex here (the tls layer takes `Uint8Array`). Consumed by
+     * `@browsercore/tls` through `@browsercore/fetch`. Optional: absent means
+     * the profile sends no opaque extensions.
+     */
+    readonly opaqueExtensions?: readonly {
+        readonly type: number;
+        readonly body: string;
+    }[];
+    /**
+     * Whether to prepend a GREASE value to the signature_algorithms extension
+     * (RFC 8701). The value is randomized per connection and drawn
+     * independently of the other GREASE slots, so it is not listed in
+     * {@link signatureAlgorithms}.
+     *
+     * Cross-repo contract field: the name `greaseSignatureAlgorithms` is fixed.
+     * Default false. Consumed by `@browsercore/tls` through
+     * `@browsercore/fetch`.
+     */
+    readonly greaseSignatureAlgorithms?: boolean;
     /** record_size_limit extension value, if advertised. Absent when not sent. */
     readonly recordSizeLimit?: number;
     /** EC point formats offered. Chrome: [0x00 (uncompressed)]. */

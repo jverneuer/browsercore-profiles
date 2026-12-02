@@ -58,6 +58,7 @@ describe("shipped profiles — identity & registry", () => {
         expect(ChromeProfiles.chrome120.id).toBe("chrome-120");
         expect(ChromeProfiles.chrome128.id).toBe("chrome-128");
         expect(ChromeProfiles.chrome140.id).toBe("chrome-140");
+        expect(ChromeProfiles.chrome158.id).toBe("chrome-158");
         expect(FirefoxProfiles.firefox120.id).toBe("firefox-120");
         expect(FirefoxProfiles.firefox128.id).toBe("firefox-128");
         expect(FirefoxProfiles.firefox135.id).toBe("firefox-135");
@@ -526,6 +527,7 @@ describe("shipped profiles — HTTP/2 HEADERS priority block", () => {
         "chrome-120": { exclusive: true, streamDependency: 0, weight: 0xff },
         "chrome-128": { exclusive: true, streamDependency: 0, weight: 0xff },
         "chrome-140": { exclusive: true, streamDependency: 0, weight: 0xff },
+        "chrome-158": { exclusive: true, streamDependency: 0, weight: 0xff },
         "edge-120": undefined,
         "edge-128": undefined,
         "firefox-120": undefined,

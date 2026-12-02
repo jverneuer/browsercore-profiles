@@ -1,0 +1,211 @@
+{
+  "captureMeta": {
+    "capturedAt": "2026-12-02T15:47:07.935Z",
+    "chrome": {
+      "path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "version": "158.0.8127.91",
+      "platform": "macOS arm64",
+      "headlessMode": "--headless=new",
+      "flags": [
+        "--headless=new",
+        "--ignore-certificate-errors",
+        "--user-data-dir=<scratch>",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-gpu",
+        "--no-proxy-server"
+      ]
+    },
+    "servers": {
+      "sink": 59830,
+      "h2": 59831,
+      "h1": 59832
+    }
+  },
+  "meta": {
+    "conn": "c61-659qbs",
+    "ts": "2026-12-02T15:44:12.016Z",
+    "event": "connection",
+    "remoteAddress": "::1",
+    "remotePort": 49891,
+    "alpn": "h2",
+    "serverName": "localhost",
+    "protocol": "TLSv1.3",
+    "cipher": {
+      "name": "TLS_AES_256_GCM_SHA384",
+      "standardName": "TLS_AES_256_GCM_SHA384",
+      "version": "TLSv1.3"
+    }
+  },
+  "conn": "c61-659qbs",
+  "ts": "2026-12-02T15:44:12.016Z",
+  "preface": {
+    "hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+    "ascii": "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "type": 4,
+      "typeName": "SETTINGS",
+      "flags": 0,
+      "flagsHex": "0x00",
+      "streamId": 0,
+      "length": 24,
+      "headerHex": "000018040000000000",
+      "payloadHex": "000100010000000200000000000400600000000600040000",
+      "parsed": {
+        "settings": [
+          {
+            "id": 1,
+            "name": "HEADER_TABLE_SIZE",
+            "value": 65536,
+            "grease": false
+          },
+          {
+            "id": 2,
+            "name": "ENABLE_PUSH",
+            "value": 0,
+            "grease": false
+          },
+          {
+            "id": 4,
+            "name": "INITIAL_WINDOW_SIZE",
+            "value": 6291456,
+            "grease": false
+          },
+          {
+            "id": 6,
+            "name": "MAX_HEADER_LIST_SIZE",
+            "value": 262144,
+            "grease": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "type": 8,
+      "typeName": "WINDOW_UPDATE",
+      "flags": 0,
+      "flagsHex": "0x00",
+      "streamId": 0,
+      "length": 4,
+      "headerHex": "000004080000000000",
+      "payloadHex": "00ef0001",
+      "parsed": {
+        "increment": 15663105
+      }
+    },
+    {
+      "index": 2,
+      "type": 1,
+      "typeName": "HEADERS",
+      "flags": 37,
+      "flagsHex": "0x25",
+      "streamId": 1,
+      "length": 470,
+      "headerHex": "0001d6012500000001",
+      "payloadHex": "80000000ff82418ba0e41d139d09b8dbef321f878440874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317aded07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda98ca39282a117a7b0f49580b6f2e05c0b814dc394761986d975765c53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+      "parsed": {
+        "padLength": 0,
+        "priority": {
+          "exclusive": true,
+          "streamDependency": 0,
+          "weight": 255,
+          "priorityBlockHex": "80000000ff"
+        },
+        "headerBlockLength": 465,
+        "headerBlockHex": "82418ba0e41d139d09b8dbef321f878440874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317aded07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda98ca39282a117a7b0f49580b6f2e05c0b814dc394761986d975765c53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "decodedHeaders": [
+          {
+            "name": ":method",
+            "value": "GET",
+            "indexing": false
+          },
+          {
+            "name": ":authority",
+            "value": "localhost:8443",
+            "indexing": true
+          },
+          {
+            "name": ":scheme",
+            "value": "https",
+            "indexing": false
+          },
+          {
+            "name": ":path",
+            "value": "/",
+            "indexing": false
+          },
+          {
+            "name": "sec-ch-ua",
+            "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+            "indexing": true
+          },
+          {
+            "name": "sec-ch-ua-mobile",
+            "value": "?0",
+            "indexing": true
+          },
+          {
+            "name": "sec-ch-ua-platform",
+            "value": "\"macOS\"",
+            "indexing": true
+          },
+          {
+            "name": "upgrade-insecure-requests",
+            "value": "1",
+            "indexing": true
+          },
+          {
+            "name": "user-agent",
+            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+            "indexing": true
+          },
+          {
+            "name": "accept",
+            "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "indexing": true
+          },
+          {
+            "name": "sec-fetch-site",
+            "value": "none",
+            "indexing": true
+          },
+          {
+            "name": "sec-fetch-mode",
+            "value": "navigate",
+            "indexing": true
+          },
+          {
+            "name": "sec-fetch-user",
+            "value": "?1",
+            "indexing": true
+          },
+          {
+            "name": "sec-fetch-dest",
+            "value": "document",
+            "indexing": true
+          },
+          {
+            "name": "accept-encoding",
+            "value": "gzip, deflate, br, zstd",
+            "indexing": true
+          },
+          {
+            "name": "accept-language",
+            "value": "en-US,en;q=0.9",
+            "indexing": true
+          },
+          {
+            "name": "priority",
+            "value": "u=0, i",
+            "indexing": true
+          }
+        ]
+      }
+    }
+  ],
+  "note": "Verbatim parsed frames of one headless navigation connection. The captured :authority port 59831 was replaced with the fixed port 8443; nothing else was modified. user-agent is the headless value (HeadlessChrome/158.0.0.0); the profile carries the headful value."
+}

@@ -1,6 +1,6 @@
 {
     "name": "@browsercore/profiles",
-    "version": "0.2.9",
+    "version": "0.2.10",
     "description": "Browser fingerprint definitions (TLS / HTTP/2 / HTTP/1.1). Pure data — no protocol implementation.",
     "repository": {
         "type": "git",
@@ -39,7 +39,7 @@
         "lint": "oxlint --type-aware src/"
     },
     "dependencies": {
-        "@browsercore/contracts": "^0.2.6"
+        "@browsercore/contracts": "^0.2.13"
     },
     "devDependencies": {
         "@types/node": "^26.1.2",

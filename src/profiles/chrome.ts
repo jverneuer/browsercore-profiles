@@ -10,6 +10,8 @@
  *   - chrome-120: ja3 698f6d684588ddc1217dfb4454916129, peetprint
  *     8ad9325e12f531d2983b78860de7b0ec (no post-quantum group).
  *   - chrome-124..130: X25519Kyber768 (0x6399) added to supported_groups.
+ *     Not offered by chrome-128 here: there is no Kyber backend, so the
+ *     profile offers X25519MLKEM768 in its place (see the note on chrome128).
  *   - chrome-131+: X25519MLKEM768 (0x11ec) replaces Kyber768; the
  *     application_settings extension moves from 17513 to 17613.
  *
@@ -196,7 +198,18 @@ export const chrome128: BrowserProfile = {
     tls: {
         ...chromeTlsBase,
         extensionOrder: chromeExtensionOrder(17513),
-        keyShareGroups: ["X25519Kyber768", "x25519", "secp256r1", "secp384r1"],
+        // Deliberate deviation from the capture: real Chrome 124-130 offers the
+        // draft X25519Kyber768 group (0x6399) with a 1216-byte hybrid share.
+        // This stack has no Kyber backend, and it must not offer the group
+        // without one — a classical-only share under the hybrid group id makes
+        // strict peers (BoringSSL) reject the ClientHello with decode_error,
+        // and advertising the group without a share makes servers that prefer
+        // it send a HelloRetryRequest for it (both observed,
+        // jverneuer/browsercore-tls#127). The profile therefore offers the
+        // final X25519MLKEM768 (0x11ec) exactly as chrome-140 does: the same
+        // share shape, only the two group ids differ from real Chrome 128.
+        keyShareGroups: ["X25519MLKEM768", "x25519"],
+        keyShareAdvertisedGroups: ["X25519MLKEM768", "x25519", "secp256r1", "secp384r1"],
         cipherSuites: chromeCipherSuites,
     },
     http2: {

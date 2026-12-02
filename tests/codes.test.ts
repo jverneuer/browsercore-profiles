@@ -97,6 +97,17 @@ describe("SIGNATURE_SCHEME_CODES", () => {
         expect(SIGNATURE_SCHEME_CODES["rsa_pkcs1_sha1"]).toBe(0x0201);
         expect(SIGNATURE_SCHEME_CODES["ed25519"]).toBe(0x0807);
     });
+
+    it("maps the three Chrome 158 rsa_pss_pss schemes to their captured codes", () => {
+        // Real Chrome 158.0.8127.91 offers these at the head of
+        // signature_algorithms (after a GREASE value). See the registry caveat
+        // in src/codes.ts: the live IANA table lists rsa_pss_pss_* at
+        // 0x0809..0x080B and 0x0904..0x0906 as mldsa44/65/87; the profile must
+        // reproduce the captured bytes, so the capture's names are kept.
+        expect(SIGNATURE_SCHEME_CODES["rsa_pss_pss_sha256"]).toBe(0x0904);
+        expect(SIGNATURE_SCHEME_CODES["rsa_pss_pss_sha384"]).toBe(0x0905);
+        expect(SIGNATURE_SCHEME_CODES["rsa_pss_pss_sha512"]).toBe(0x0906);
+    });
 });
 
 describe("VERSION_CODES", () => {

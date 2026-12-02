@@ -60,7 +60,7 @@ describe("canonical ProfileId (contracts 0.2.6)", () => {
         // fails; if the union gains a member the registry lacks, so does it.
         const registryIds = listProfiles().filter((id) => !id.startsWith("custom"));
         const declared: readonly RegisteredProfileId[] = [
-            "chrome-120", "chrome-128", "chrome-140",
+            "chrome-120", "chrome-128", "chrome-140", "chrome-158",
             "edge-120", "edge-128",
             "firefox-120", "firefox-128", "firefox-135",
             "safari-17", "safari-18",

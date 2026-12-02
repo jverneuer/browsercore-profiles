@@ -115,11 +115,13 @@ describe("validateProfileAgainstCapture", () => {
         expect(result.diffs.some((d) => d.path === "tls.cipherSuites[1]")).toBe(true);
     });
 
-    it("reports a diff when a non-cipher numeric array (extensions) mismatches", () => {
+    it("reports a diff when the extension-type SET mismatches", () => {
         const profile = getProfile("chrome-140");
         const expected = buildExpectedClientHello(profile, "example.com");
 
-        // Flip the first extension type code.
+        // Replace one extension type (signature_algorithms 13) with an unknown
+        // code. Chrome permutes the wire ORDER, so the validator compares the
+        // SET: the missing 13 and the extra 9999 must both surface.
         const extensionTypes = [...expected.extensionTypes];
         extensionTypes[0] = 9999;
 
@@ -135,7 +137,46 @@ describe("validateProfileAgainstCapture", () => {
         const result = validateProfileAgainstCapture(profile, capture);
 
         expect(result.ok).toBe(false);
-        expect(result.diffs.some((d) => d.path === "tls.extensionTypes[0]")).toBe(true);
+        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.missing(0xd)")).toBe(true);
+        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.extra(0x270f)")).toBe(true);
+    });
+
+    it("accepts a permuted extension order (Chrome permutes per connection)", () => {
+        // The chrome-158 capture shows 39 distinct wire orders over the same
+        // 17-extension set; the profile's extensionOrder is the canonical seed.
+        const profile = getProfile("chrome-140");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: [...expected.extensionTypes].reverse(),
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: expected.signatureAlgorithms,
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(true);
+        expect(result.diffs).toEqual([]);
+    });
+
+    it("skips GREASE extension types in a greasing profile's capture", () => {
+        const profile = getProfile("chrome-140");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: [0xeaea, ...expected.extensionTypes, 0xcaca],
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: expected.signatureAlgorithms,
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(true);
+        expect(result.diffs).toEqual([]);
     });
 
     it("builds an expected ClientHello for every registered profile", () => {
@@ -680,6 +721,197 @@ describe("validateProfileAgainstCapture — ecPointFormats and compressCertifica
             grease: false,
             ecPointFormats: [0x00],
             compressCertificateAlgorithms: [0x02],
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(true);
+        expect(result.diffs).toEqual([]);
+    });
+});
+
+describe("buildExpectedClientHello — opaqueExtensions validation", () => {
+    const base = getProfile("chrome-158");
+
+    function withOpaque(opaque: readonly { readonly type: number; readonly body: string }[]) {
+        return { ...base, tls: { ...base.tls, opaqueExtensions: opaque } };
+    }
+
+    it("accepts chrome-158's trust_anchors opaque extension", () => {
+        expect(() => buildExpectedClientHello(base, "example.com")).not.toThrow();
+    });
+
+    it("throws when the opaque type is not in extensionOrder", () => {
+        const bad = withOpaque([{ type: 0x1234, body: "" }]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(
+            /not in tls\.extensionOrder/,
+        );
+    });
+
+    it("throws when the opaque type is one the stack encodes from other fields", () => {
+        // server_name (0) IS in chrome-158's extensionOrder, so this exercises
+        // the encoded-type rule rather than the not-in-order rule.
+        const bad = withOpaque([{ type: 0, body: "" }]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(/encoded by the stack/);
+    });
+
+    it("throws when the same opaque type is listed twice", () => {
+        const bad = withOpaque([
+            { type: 51764, body: "" },
+            { type: 51764, body: "" },
+        ]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(/more than once/);
+    });
+
+    it("throws when the body is odd-length", () => {
+        const bad = withOpaque([{ type: 51764, body: "0" }]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(/lowercase hex/);
+    });
+
+    it("throws when the body is not lowercase hex", () => {
+        const bad = withOpaque([{ type: 51764, body: "0A" }]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(/lowercase hex/);
+    });
+
+    it("throws when the body is not hex at all", () => {
+        const bad = withOpaque([{ type: 51764, body: "zz" }]);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(ValidationError);
+        expect(() => buildExpectedClientHello(bad, "example.com")).toThrow(/lowercase hex/);
+    });
+});
+
+describe("validateProfileAgainstCapture — greaseSignatureAlgorithms", () => {
+    it("accepts a leading GREASE value in signatureAlgorithms when the profile opts in", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0x2a2a, ...expected.signatureAlgorithms],
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(true);
+        expect(result.diffs).toEqual([]);
+    });
+
+    it("rejects a missing leading GREASE value when the profile opts in", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: expected.signatureAlgorithms,
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(false);
+        expect(result.diffs.some((d) => d.path === "tls.signatureAlgorithms[0]")).toBe(true);
+    });
+
+    it("rejects a non-GREASE leading value when the profile opts in", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0xdead, ...expected.signatureAlgorithms],
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(false);
+        expect(result.diffs.some((d) => d.path === "tls.signatureAlgorithms[0]")).toBe(true);
+    });
+
+    it("rejects a leading GREASE value when the profile does not opt in", () => {
+        const profile = getProfile("chrome-140");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0x2a2a, ...expected.signatureAlgorithms],
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(false);
+        expect(result.diffs.some((d) => d.path === "tls.signatureAlgorithms[0]")).toBe(true);
+    });
+});
+
+describe("validateProfileAgainstCapture — opaque extension bodies", () => {
+    it("accepts the captured trust_anchors body", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const body = profile.tls.opaqueExtensions?.[0]?.body;
+        if (body === undefined) {
+            throw new Error("chrome-158 must carry a trust_anchors body");
+        }
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0x2a2a, ...expected.signatureAlgorithms],
+            grease: true,
+            extensionBodies: { 51764: body },
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(true);
+        expect(result.diffs).toEqual([]);
+    });
+
+    it("reports a diff when the captured body differs", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0x2a2a, ...expected.signatureAlgorithms],
+            grease: true,
+            extensionBodies: { 51764: "00" },
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture);
+
+        expect(result.ok).toBe(false);
+        expect(result.diffs.some((d) => d.path === "tls.opaqueExtensions[51764].body")).toBe(true);
+    });
+
+    it("does not diff when the capture omits bodies", () => {
+        const profile = getProfile("chrome-158");
+        const expected = buildExpectedClientHello(profile, "example.com");
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes: expected.extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: [0x2a2a, ...expected.signatureAlgorithms],
+            grease: true,
         };
 
         const result = validateProfileAgainstCapture(profile, capture);

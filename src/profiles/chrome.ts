@@ -1,33 +1,38 @@
 /**
  * Chrome fingerprint definitions.
  *
- * TLS values are byte-accurate against real curl-impersonate ClientHello
- * captures. The authoritative ground truth is the lwthiker/curl-impersonate
- * wire captures (testing-worktree/captures/_probe/output/chrome*.json) together
- * with their reported ja3 / ja4 / peetprint fingerprints. Every value here is
- * verified against those captures:
+ * Where each profile's values come from:
  *
- *   - chrome-120: ja3 698f6d684588ddc1217dfb4454916129, peetprint
- *     8ad9325e12f531d2983b78860de7b0ec (no post-quantum group).
- *   - chrome-124..130: X25519Kyber768 (0x6399) added to supported_groups.
- *     Not offered by chrome-128 here: there is no Kyber backend, so the
- *     profile offers X25519MLKEM768 in its place (see the note on chrome128).
- *   - chrome-131+: X25519MLKEM768 (0x11ec) replaces Kyber768; the
- *     application_settings extension moves from 17513 to 17613.
+ *   - chrome-120 / chrome-128 / chrome-140 come from the lwthiker/curl-impersonate
+ *     wire captures (testing-worktree/captures/_probe/output/chrome*.json) and
+ *     their reported ja3 / ja4 / peetprint fingerprints. chrome-140 is generated
+ *     from the chrome-136 capture (chrome-120: ja3 698f6d684588ddc1217dfb4454916129,
+ *     peetprint 8ad9325e12f531d2983b78860de7b0ec; chrome-131+: groups
+ *     GREASE-4588-29-23-24, app_settings 17613). That curl-impersonate fingerprint
+ *     is the one Cloudflare challenges even with a valid clearance
+ *     (jverneuer/browsercore-profiles#70, jverneuer/browsersmith#88) — chrome-140's
+ *     values are kept unchanged as the historical capture, warts and all.
+ *   - chrome-158 comes from ONE real capture of Google Chrome 158.0.8127.91 on
+ *     macOS arm64 (2026-12-02): 39 headless ClientHellos + HTTP/2 + HTTP/1.1,
+ *     plus a headful run for the windowed user-agent / sec-ch-ua. It is not a
+ *     curl-impersonate capture. What that capture cannot show (recordPadding,
+ *     the meaning of the trust_anchors entries, the ECH GREASE prefix) is
+ *     documented at the chrome158 definition below and in the README.
  *
  * HTTP/2 SETTINGS shape, the key_share split (shared vs advertised groups),
  * the h2-only `priority` header, and the request-HEADERS priority block are
- * additionally verified against the chrome-131 oracle capture
+ * verified against the chrome-131 oracle capture
  * (browsercore-testing/captures/chrome-131/
  * oracle_capture.reference.json, akamai h2 `1:65536;2:0;4:6291456;6:262144
- * |15663105|0|m,a,s,p`).
+ * |15663105|0|m,a,s,p`) and re-verified against the chrome-158 capture.
  *
  * Chrome permutes its extension order at runtime (tls_permute_extensions), so
  * `extensionOrder` stores the canonical pre-permutation seed that
- * curl-impersonate configures. The order was verified via a curl_cffi capture
- * against tls.peet.ws, which reports the normalized extension sequence.
- * GREASE slots are tracked separately via the `grease` flag; the runtime
- * randomizes the actual 0x?a?a values per RFC 8701.
+ * curl-impersonate configures (the chrome-158 capture shows 39 distinct wire
+ * orders over the same 17-extension set). The order was verified via a
+ * curl_cffi capture against tls.peet.ws, which reports the normalized extension
+ * sequence. GREASE slots are tracked separately via the `grease` flag; the
+ * runtime randomizes the actual 0x?a?a values per RFC 8701.
  */
 
 import type { BrowserProfile } from "../types.js";
@@ -51,6 +56,31 @@ const GREASE = "TLS_GREASE_RESERVED_0";
 export const chromeExtensionOrder = (appSettings: number): readonly number[] => [
     13, 65037, appSettings, 45, 18, 35, 27, 0, 5, 11, 23, 51, 43, 65281, 10, 16,
 ];
+
+/**
+ * chrome-158 extension order — the chrome-140 seed (chromeExtensionOrder(17613))
+ * with trust_anchors (0xca34 = 51764) inserted immediately after
+ * signature_algorithms (13).
+ *
+ * Real Chrome permutes the wire order per connection (the capture shows 39
+ * distinct orders over the same 17-extension set), so ONLY THE SET is
+ * observable; any single position is consistent with the capture. This seed
+ * keeps the canonical leading signature_algorithms slot and places the new
+ * extension right after it.
+ */
+const chrome158ExtensionOrder: readonly number[] = (() => {
+    const seed = chromeExtensionOrder(17613);
+    const afterSignatureAlgorithms = seed.indexOf(13) + 1;
+    return [
+        ...seed.slice(0, afterSignatureAlgorithms),
+        51764,
+        ...seed.slice(afterSignatureAlgorithms),
+    ];
+})();
+
+/** trust_anchors (0xca34) body captured from Chrome 158.0.8127.91 (186 bytes). */
+const CHROME158_TRUST_ANCHORS_BODY =
+    "00b80582df1302010582df1302060582df13020d0582df13020e0582df13020f0582df1302120582df1302130582df13021408839a648c9b2d010708839a648c9b2d010808839a648c9b2d010908839a648c9b2d010a08839a648c9b2d010b08839a648c9b2d010c08839a648c9b2d010d08839a648c9b2d011208839a648c9b2d011304d679090104d679090404d679090504d679090604d679090704d679090804d679090a04d679090b04d679090c04d679090d04d679090f";
 
 const chromeTlsBase = {
     supportedVersions: ["TLS 1.3", "TLS 1.2"],
@@ -278,8 +308,87 @@ export const chrome140: BrowserProfile = {
     },
 };
 
+/**
+ * chrome-158 — generated from ONE real capture of Google Chrome 158.0.8127.91
+ * on macOS arm64 (2026-12-02), not from curl-impersonate. See the file header
+ * and the README for what the capture can and cannot show.
+ */
+export const chrome158: BrowserProfile = {
+    id: "chrome-158",
+    name: "chrome",
+    version: "158.0.8127.91",
+    tls: {
+        ...chromeTlsBase,
+        extensionOrder: chrome158ExtensionOrder,
+        // Chrome 158 offers these three first (after a GREASE value), then the
+        // eight schemes the older profiles carry. The capture's wire order is
+        // `GREASE, 0904, 0905, 0906, 0403, 0804, 0401, 0503, 0805, 0501,
+        // 0806, 0601`; the GREASE slot is driven by `greaseSignatureAlgorithms`.
+        signatureAlgorithms: [
+            "rsa_pss_pss_sha256",
+            "rsa_pss_pss_sha384",
+            "rsa_pss_pss_sha512",
+            "ecdsa_secp256r1_sha256",
+            "rsa_pss_rsae_sha256",
+            "rsa_pkcs1_sha256",
+            "ecdsa_secp384r1_sha384",
+            "rsa_pss_rsae_sha384",
+            "rsa_pkcs1_sha384",
+            "rsa_pss_rsae_sha512",
+            "rsa_pkcs1_sha512",
+        ],
+        // The capture sends a GREASE value at the head of signature_algorithms,
+        // drawn independently of the other GREASE slots (RFC 8701). The value
+        // is randomized per connection, so it is a flag, not a list entry.
+        greaseSignatureAlgorithms: true,
+        // trust_anchors (0xca34) is not interpreted by the stack: the captured
+        // body is sent verbatim. Byte-identical in all 39 headless connections
+        // (and the headful run). What the entries mean is not derivable from
+        // the bytes — see the README.
+        opaqueExtensions: [{ type: 51764, body: CHROME158_TRUST_ANCHORS_BODY }],
+        keyShareGroups: ["X25519MLKEM768", "x25519"],
+        keyShareAdvertisedGroups: ["X25519MLKEM768", "x25519", "secp256r1", "secp384r1"],
+        cipherSuites: chromeCipherSuites,
+        // recordPadding is carried over from the other Chrome profiles: it is a
+        // record-layer transmit behavior, so a ClientHello capture cannot show
+        // it. Everything else in TLS is captured.
+        recordPadding: 512,
+    },
+    http2: {
+        ...chromeHttp2Base,
+        settings: chromeHttp2Settings,
+        http2DefaultHeaders: { "priority": "u=0, i" },
+    },
+    http1: {
+        ...chromeHttp1Base,
+        // The capture sends `gzip, deflate, br, zstd`. @browsercore/fetch
+        // already intersects this list with what the platform can decompress,
+        // so `zstd` is only sent once @browsercore/compression supports it
+        // (jverneuer/browsercore-compression#33) — the profile stays browser-true.
+        acceptEncoding: "gzip, deflate, br, zstd",
+        defaultHeaders: {
+            // user-agent and sec-ch-ua are the HEADFUL (windowed) values from
+            // the capture's section 10.2 — the profile models the windowed
+            // browser, not HeadlessChrome.
+            "sec-ch-ua": '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": '"macOS"',
+            "upgrade-insecure-requests": "1",
+            "user-agent":
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+            accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "sec-fetch-site": "none",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-user": "?1",
+            "sec-fetch-dest": "document",
+            "accept-language": "en-US,en;q=0.9",
+        },
+    },
+};
+
 export const ChromeProfiles = {
     chrome120,
     chrome128,
     chrome140,
+    chrome158,
 } as const;

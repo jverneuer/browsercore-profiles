@@ -10,11 +10,15 @@
  * profile cannot predict the exact GREASE bytes. We handle this where the data
  * lets us — cipher suites mark GREASE slots with a named placeholder, so a
  * GREASE slot in the profile matches any GREASE-pattern byte pair in the
- * capture, and named-group lists (key_share / supported_groups) are diffed
- * with the capture's GREASE-pattern entries skipped for greasing profiles.
- * Extension GREASE is not handled here because the profile stores literal wire
- * codes for extensions (not placeholders), so it cannot robustly flag a GREASE
- * extension slot. See the per-field comments below.
+ * capture; named-group lists (key_share / supported_groups) and
+ * supported_versions are diffed with the capture's GREASE-pattern entries
+ * skipped for greasing profiles; a leading
+ * GREASE value is likewise accepted at the head of signature_algorithms when
+ * the profile sets `greaseSignatureAlgorithms`; and GREASE extension types in
+ * the capture are skipped for greasing profiles. Real Chrome also permutes its
+ * extension order per connection, so extension TYPES are compared as a
+ * multiset (the set is the observable), not element-by-element. See the
+ * per-field comments below.
  */
 
 import type { BrowserProfile } from "./types.js";
@@ -49,6 +53,12 @@ export interface TlsCapture {
     readonly ecPointFormats?: readonly number[];
     /** compress_certificate algorithms observed (wire codes). Absent when not recorded. */
     readonly compressCertificateAlgorithms?: readonly number[];
+    /**
+     * Extension bodies keyed by ExtensionType code, as lowercase hex. Absent
+     * when the capture tool doesn't record bodies. Only the profile's
+     * {@link TlsProfile.opaqueExtensions} entries are compared against it.
+     */
+    readonly extensionBodies?: Readonly<Record<number, string>>;
     /** Whether the ClientHello used GREASE randomization. */
     readonly grease: boolean;
     /** Optional JA3 / JA4 strings, when the capture tool computed them. */
@@ -143,19 +153,89 @@ function mapVersion(name: string): number {
 }
 
 /**
+ * Extension types the stack encodes from other profile fields (or derives
+ * itself), so an opaque extension must never claim one.
+ *
+ * Mirrors `ExtensionType` in `@browsercore/tls` (src/extensions/extensions.ts)
+ * — the types its ClientHello builder knows: server_name, status_request,
+ * supported_groups, ec_point_formats, signature_algorithms, use_srtp, ALPN,
+ * application_settings (both codepoints), ECH, SCT, EMS, compress_certificate,
+ * session_ticket, pre_shared_key, early_data, supported_versions, cookie, psk
+ * modes, key_share, padding, renegotiation_info. Kept as a local copy because
+ * the two packages deliberately share no dependency (see codes.ts).
+ */
+const STACK_ENCODED_EXTENSION_TYPES: ReadonlySet<number> = new Set([
+    0, 5, 10, 11, 13, 14, 16, 18, 21, 23, 27, 35, 41, 42, 43, 44, 45, 51, 65281,
+    17513, 17613, 65037,
+]);
+
+/** Lowercase hex, even length (an empty body is valid). */
+const HEX_BODY_PATTERN = /^[0-9a-f]*$/u;
+
+/**
+ * Validate a profile's {@link TlsProfile.opaqueExtensions} against its
+ * {@link TlsProfile.extensionOrder}.
+ *
+ * Rules (each enforced here so every consumer fails the same way):
+ *   - the extension `type` must appear in `extensionOrder` (its position there
+ *     is its wire position);
+ *   - the `type` must not be one the stack encodes from other fields;
+ *   - the same `type` must not be listed twice;
+ *   - the `body` must be even-length lowercase hex.
+ *
+ * @throws {ValidationError} On the first violated rule.
+ */
+function validateOpaqueExtensions(profile: BrowserProfile): void {
+    const opaque = profile.tls.opaqueExtensions;
+    if (opaque === undefined) {
+        return;
+    }
+    const seen = new Set<number>();
+    for (const extension of opaque) {
+        const type = extension.type;
+        const wire = `0x${type.toString(16)}`;
+        if (!profile.tls.extensionOrder.includes(type)) {
+            throw new ValidationError(
+                `opaque extension type ${type} (${wire}) is not in tls.extensionOrder ` +
+                    "(its position there is its wire position)",
+            );
+        }
+        if (STACK_ENCODED_EXTENSION_TYPES.has(type)) {
+            throw new ValidationError(
+                `opaque extension type ${type} (${wire}) is encoded by the stack from other ` +
+                    "profile fields; do not list it in tls.opaqueExtensions",
+            );
+        }
+        if (seen.has(type)) {
+            throw new ValidationError(
+                `opaque extension type ${type} (${wire}) is listed more than once`,
+            );
+        }
+        seen.add(type);
+        if (extension.body.length % 2 !== 0 || !HEX_BODY_PATTERN.test(extension.body)) {
+            throw new ValidationError(
+                `opaque extension type ${type} (${wire}) body must be even-length lowercase hex`,
+            );
+        }
+    }
+}
+
+/**
  * Project a profile's TLS fields onto the wire values its ClientHello should
  * carry for a connection to `serverName`.
  *
  * Extension order is taken verbatim from the profile (already stored as wire
  * codes), since extension order is a fingerprint signal. Cipher suites, named
  * groups, signature schemes, and TLS versions are projected through the IANA
- * code tables in {@link codes.ts}.
+ * code tables in {@link codes.ts}. Opaque extensions are validated (not
+ * projected — their bodies are already wire bytes).
  *
  * @param profile - The {@link BrowserProfile} to project.
  * @param serverName - The SNI server name the connection targets.
  * @returns The {@link ClientHelloExpected} wire values.
  * @throws {ValidationError} If the profile references an unknown cipher suite,
- *   named group, signature scheme, or TLS version.
+ *   named group, signature scheme, or TLS version, or carries an invalid
+ *   opaque extension.
  *
  * @example
  * ```ts
@@ -169,6 +249,7 @@ export function buildExpectedClientHello(
     profile: BrowserProfile,
     serverName: string,
 ): ClientHelloExpected {
+    validateOpaqueExtensions(profile);
     return {
         cipherSuites: profile.tls.cipherSuites.map(mapCipherSuite),
         extensionTypes: Array.from(profile.tls.extensionOrder),
@@ -226,23 +307,27 @@ function diffNumberArray(
 }
 
 /**
- * Diff named-group lists with GREASE awareness. Profile group lists never
- * carry GREASE names — the profile's `grease` flag drives those randomized
- * slots (see the convention note in profiles/chrome.ts) — so for a greasing
- * profile the capture's GREASE-pattern entries are skipped rather than counted
- * as mismatches. Everything else is diffed in wire order.
+ * Diff a wire-order list with GREASE awareness. Profiles never carry GREASE
+ * values — the profile's `grease` flag drives those randomized slots (see the
+ * convention note in profiles/chrome.ts) — so for a greasing profile the
+ * capture's GREASE-pattern entries are skipped rather than counted as
+ * mismatches. Everything else is diffed in wire order.
+ *
+ * Used for named-group lists (key_share / supported_groups, whose GREASE slot
+ * the stack injects from the `grease` flag) and for supported_versions (same
+ * rule: the capture prefixes a GREASE value).
  */
-function diffGroupArray(
+function diffGreaseAwareArray(
     path: string,
     profileGreased: boolean,
     expected: readonly number[],
     capture: readonly number[],
     out: ProfileDiff[],
 ): void {
-    const captureGroups = profileGreased
+    const captureValues = profileGreased
         ? capture.filter((v) => !isGreaseValue(v))
         : [...capture];
-    diffNumberArray(path, expected, captureGroups, out);
+    diffNumberArray(path, expected, captureValues, out);
 }
 
 /** Diff cipher suites with GREASE awareness: a GREASE slot matches any GREASE-pattern value. */
@@ -273,12 +358,102 @@ function diffCipherSuites(
 }
 
 /**
+ * Diff extension TYPES as a multiset, skipping GREASE-pattern types in a
+ * greasing profile's capture.
+ *
+ * Real Chrome permutes its extension order per connection
+ * (tls_permute_extensions): the chrome-158 capture shows 39 distinct wire
+ * orders over the same 17-extension set, so the wire ORDER is not an observable
+ * a profile can match — a profile's `extensionOrder` is the canonical
+ * pre-permutation seed. The SET is the signal, so membership is compared, not
+ * position. GREASE extension types are randomized slots, so they are skipped
+ * for greasing profiles (the profile stores no placeholder for them).
+ */
+function diffExtensionTypes(
+    profileGreased: boolean,
+    expected: readonly number[],
+    capture: readonly number[],
+    out: ProfileDiff[],
+): void {
+    const captureTypes = profileGreased
+        ? capture.filter((v) => !isGreaseValue(v))
+        : [...capture];
+    const remaining = new Map<number, number>();
+    for (const type of captureTypes) {
+        remaining.set(type, (remaining.get(type) ?? 0) + 1);
+    }
+    for (const type of expected) {
+        const count = remaining.get(type) ?? 0;
+        if (count === 0) {
+            out.push({
+                path: `tls.extensionTypes.missing(0x${type.toString(16)})`,
+                a: type,
+                b: undefined,
+            });
+            continue;
+        }
+        remaining.set(type, count - 1);
+    }
+    for (const [type, count] of remaining) {
+        if (count > 0) {
+            out.push({
+                path: `tls.extensionTypes.extra(0x${type.toString(16)})`,
+                a: undefined,
+                b: type,
+            });
+        }
+    }
+}
+
+/**
+ * Diff signature algorithms, accepting a leading GREASE value when the profile
+ * sets `greaseSignatureAlgorithms` (RFC 8701 — the value is randomized per
+ * connection and drawn independently of the other GREASE slots, so the profile
+ * cannot predict it). The GREASE slot is not part of the profile's
+ * `signatureAlgorithms` list; it is prepended on the wire. This is the same
+ * rule {@link diffCipherSuites} applies to GREASE cipher slots.
+ *
+ * RFC 8701 §2 reserves these values for "extensions, named groups, signature
+ * algorithms, and versions": "The following values are reserved as GREASE
+ * values for extensions, named groups, signature algorithms, and versions:"
+ * (0x0A0A, 0x1A1A, … 0xFAFA).
+ */
+function diffSignatureAlgorithms(
+    profile: BrowserProfile,
+    expected: readonly number[],
+    capture: readonly number[],
+    out: ProfileDiff[],
+): void {
+    const greaseSlot = profile.tls.greaseSignatureAlgorithms === true;
+    const expectedWithSlot: readonly (number | undefined)[] = greaseSlot
+        ? [undefined, ...expected]
+        : expected;
+    const n = Math.max(expectedWithSlot.length, capture.length);
+    for (let i = 0; i < n; i++) {
+        const path = `tls.signatureAlgorithms[${i}]`;
+        const e = expectedWithSlot[i];
+        const c = capture[i];
+        if (e === undefined && greaseSlot) {
+            if (c === undefined || !isGreaseValue(c)) {
+                out.push({ path, a: "<grease>", b: c });
+            }
+            continue;
+        }
+        if (e !== c) {
+            out.push({ path, a: e, b: c });
+        }
+    }
+}
+
+/**
  * Validate a profile against a captured ClientHello.
  *
  * Projects the profile to expected wire values (via {@link buildExpectedClientHello})
  * and compares them field-by-field against the capture. Returns `ok: true` when
- * every field matches (respecting GREASE randomization for cipher suites), and
- * the list of diffs otherwise.
+ * every field matches, and the list of diffs otherwise. GREASE randomization is
+ * respected for cipher suites, named groups, signature algorithms (when the
+ * profile opts in) and extension types; extension types are compared as a
+ * multiset because Chrome permutes the wire order per connection.
  *
  * SNI is not compared because captures do not record the destination hostname.
  *
@@ -286,7 +461,8 @@ function diffCipherSuites(
  * @param capture - A {@link TlsCapture} parsed from a packet capture.
  * @returns A {@link ValidationResult} indicating match/mismatch.
  * @throws {ValidationError} If the profile references an unknown cipher suite,
- *   named group, signature scheme, or TLS version.
+ *   named group, signature scheme, or TLS version, or carries an invalid
+ *   opaque extension.
  *
  * @example
  * ```ts
@@ -309,21 +485,22 @@ export function validateProfileAgainstCapture(
     const diffs: ProfileDiff[] = [];
 
     diffCipherSuites(profile, expected.cipherSuites, capture.cipherSuites, diffs);
-    diffNumberArray("tls.extensionTypes", expected.extensionTypes, capture.extensionTypes, diffs);
-    diffNumberArray("tls.supportedVersions", expected.supportedVersions, capture.supportedVersions, diffs);
-    diffGroupArray(
+    diffExtensionTypes(profile.tls.grease, expected.extensionTypes, capture.extensionTypes, diffs);
+    diffGreaseAwareArray(
+        "tls.supportedVersions",
+        profile.tls.grease,
+        expected.supportedVersions,
+        capture.supportedVersions,
+        diffs,
+    );
+    diffGreaseAwareArray(
         "tls.keyShareGroups",
         profile.tls.grease,
         expected.keyShareGroups,
         capture.keyShareGroups,
         diffs,
     );
-    diffNumberArray(
-        "tls.signatureAlgorithms",
-        expected.signatureAlgorithms,
-        capture.signatureAlgorithms,
-        diffs,
-    );
+    diffSignatureAlgorithms(profile, expected.signatureAlgorithms, capture.signatureAlgorithms, diffs);
 
     // Advertised (supported_groups) list: only diff when both the profile
     // splits it from the shared list and the capture records it. Captures that
@@ -332,7 +509,7 @@ export function validateProfileAgainstCapture(
         expected.keyShareAdvertisedGroups !== undefined &&
         capture.keyShareAdvertisedGroups !== undefined
     ) {
-        diffGroupArray(
+        diffGreaseAwareArray(
             "tls.keyShareAdvertisedGroups",
             profile.tls.grease,
             expected.keyShareAdvertisedGroups,
@@ -357,6 +534,23 @@ export function validateProfileAgainstCapture(
             capture.compressCertificateAlgorithms,
             diffs,
         );
+    }
+
+    // Opaque extension bodies: only diff when the capture records bodies. The
+    // profile's opaque body is already wire bytes (lowercase hex), so it is
+    // compared verbatim. Absence from the capture is not a mismatch.
+    for (const extension of profile.tls.opaqueExtensions ?? []) {
+        const capturedBody = capture.extensionBodies?.[extension.type];
+        if (capturedBody === undefined) {
+            continue;
+        }
+        if (capturedBody !== extension.body) {
+            diffs.push({
+                path: `tls.opaqueExtensions[${extension.type}].body`,
+                a: extension.body,
+                b: capturedBody,
+            });
+        }
     }
 
     if (expected.grease !== capture.grease) {

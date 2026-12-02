@@ -115,13 +115,13 @@ describe("validateProfileAgainstCapture", () => {
         expect(result.diffs.some((d) => d.path === "tls.cipherSuites[1]")).toBe(true);
     });
 
-    it("reports a diff when the extension-type SET mismatches", () => {
+    it("reports a positional diff when an extension type mismatches (default)", () => {
         const profile = getProfile("chrome-140");
         const expected = buildExpectedClientHello(profile, "example.com");
 
-        // Replace one extension type (signature_algorithms 13) with an unknown
-        // code. Chrome permutes the wire ORDER, so the validator compares the
-        // SET: the missing 13 and the extra 9999 must both surface.
+        // Extension order is the primary fingerprint signal, so the default
+        // comparison is element-by-element: a wrong type at index 0 is a
+        // positional diff, not a set-membership diff.
         const extensionTypes = [...expected.extensionTypes];
         extensionTypes[0] = 9999;
 
@@ -137,13 +137,14 @@ describe("validateProfileAgainstCapture", () => {
         const result = validateProfileAgainstCapture(profile, capture);
 
         expect(result.ok).toBe(false);
-        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.missing(0xd)")).toBe(true);
-        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.extra(0x270f)")).toBe(true);
+        expect(result.diffs.some((d) => d.path === "tls.extensionTypes[0]")).toBe(true);
     });
 
-    it("accepts a permuted extension order (Chrome permutes per connection)", () => {
-        // The chrome-158 capture shows 39 distinct wire orders over the same
-        // 17-extension set; the profile's extensionOrder is the canonical seed.
+    it("reports a permuted extensionOrder by default and accepts it with ignoreExtensionOrder", () => {
+        // Regression: real Chrome permutes its extension order per connection
+        // (39 distinct orders in the chrome-158 capture), so a permuted capture
+        // needs the explicit opt-in; the default must still catch a wrong order
+        // for clients that do not permute (curl-impersonate, Firefox, Safari).
         const profile = getProfile("chrome-140");
         const expected = buildExpectedClientHello(profile, "example.com");
         const capture: TlsCapture = {
@@ -155,10 +156,42 @@ describe("validateProfileAgainstCapture", () => {
             grease: true,
         };
 
-        const result = validateProfileAgainstCapture(profile, capture);
+        const byPosition = validateProfileAgainstCapture(profile, capture);
+        expect(byPosition.ok).toBe(false);
+        expect(byPosition.diffs.some((d) => d.path === "tls.extensionTypes[0]")).toBe(true);
 
-        expect(result.ok).toBe(true);
-        expect(result.diffs).toEqual([]);
+        const asSet = validateProfileAgainstCapture(profile, capture, {
+            ignoreExtensionOrder: true,
+        });
+        expect(asSet.ok).toBe(true);
+        expect(asSet.diffs).toEqual([]);
+    });
+
+    it("with ignoreExtensionOrder, reports set membership (missing/extra), not position", () => {
+        const profile = getProfile("chrome-140");
+        const expected = buildExpectedClientHello(profile, "example.com");
+
+        // Drop signature_algorithms (13) and add an unknown type 9999. In set
+        // mode the diffs are membership diffs, not tls.extensionTypes[0].
+        const extensionTypes = [...expected.extensionTypes];
+        extensionTypes[0] = 9999;
+
+        const capture: TlsCapture = {
+            cipherSuites: expected.cipherSuites,
+            extensionTypes,
+            supportedVersions: expected.supportedVersions,
+            keyShareGroups: expected.keyShareGroups,
+            signatureAlgorithms: expected.signatureAlgorithms,
+            grease: true,
+        };
+
+        const result = validateProfileAgainstCapture(profile, capture, {
+            ignoreExtensionOrder: true,
+        });
+
+        expect(result.ok).toBe(false);
+        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.missing(0xd)")).toBe(true);
+        expect(result.diffs.some((d) => d.path === "tls.extensionTypes.extra(0x270f)")).toBe(true);
     });
 
     it("skips GREASE extension types in a greasing profile's capture", () => {

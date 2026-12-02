@@ -50,6 +50,7 @@ registerProfile(myCustomProfile); // extensibility hook
 | `ProfileDiff` | interface | A single difference located by its dotted path |
 | `buildExpectedClientHello()` | function | Project a profile's TLS fields onto expected wire codes |
 | `validateProfileAgainstCapture()` | function | Validate a profile against a captured ClientHello |
+| `validateProfileAgainstCapture()` options | field | `{ ignoreExtensionOrder?: boolean }` — default `false` compares extension types positionally (extension order is the primary fingerprint signal); `true` compares them as a multiset, for a permuted real-Chrome capture (`tls_permute_extensions`) where only the set is observable |
 | `ValidationResult` | interface | `{ ok, diffs }` outcome of validation |
 | `TlsCapture` | interface | A captured ClientHello parsed out of a packet capture |
 | `ClientHelloExpected` | interface | The wire values a profile's ClientHello should carry |
@@ -91,6 +92,8 @@ registerProfile(myCustomProfile); // extensibility hook
 - `chrome-158` is generated from ONE real capture of Google Chrome 158.0.8127.91 on macOS arm64 (2026-12-02): 39 headless ClientHellos plus HTTP/2 and HTTP/1.1, and a headful run for the windowed `user-agent` / `sec-ch-ua`. It is not a curl-impersonate capture. The capture cannot show `recordPadding` (a record-layer transmit behavior), the meaning of the `trust_anchors` entries (the body is sent verbatim; the bytes do not determine what each entry identifies), or the meaning of the ECH GREASE prefix (only its documented shape is decoded). `accept-encoding` carries `zstd` because the browser sends it; `@browsercore/fetch` intersects the list with what the platform can decompress, so `zstd` is only sent once `@browsercore/compression` supports it (jverneuer/browsercore-compression#33).
 
 The two `TlsProfile` fields `chrome-158` introduces are `opaqueExtensions` (the `trust_anchors` body, sent verbatim) and `greaseSignatureAlgorithms` (a per-connection GREASE value at the head of `signature_algorithms`, RFC 8701). Both are optional and default to absent/false; the older profiles do not set them.
+
+**Version requirement.** `chrome-158` requires `@browsercore/tls` ≥ 0.6.4 (the `mldsa44/65/87` codes, `opaqueExtensions`, `greaseSignatureAlgorithms`; in development) and `@browsercore/fetch` ≥ 0.5.3 (forwards the two fields; in development). With an older tls the profile’s signature-algorithm names cannot be mapped to wire codes: the latest published tls (0.6.1 at the time of writing) has no `mldsa*` entries in `SIGNATURE_SCHEME_CODES`, so `signatureSchemeToWire` throws `unknown signature scheme: mldsa44` while building the ClientHello and the first connection fails. `chrome-140`, `chrome-128` and `chrome-120` are unchanged and work with every release.
 
 ### HTTP/2 HEADERS priority
 

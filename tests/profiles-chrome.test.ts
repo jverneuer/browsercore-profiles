@@ -591,7 +591,12 @@ describe("chrome-158 — real Chrome 158.0.8127.91 capture", () => {
     });
 
     it("validates against the captured ClientHello with no diffs", () => {
-        const result = validateProfileAgainstCapture(chrome158, chrome158Capture);
+        // `ignoreExtensionOrder` because real Chrome permutes its extension
+        // order per connection (tls_permute_extensions; 39 distinct wire orders
+        // in the 39 captured connections), so only the SET is observable here.
+        const result = validateProfileAgainstCapture(chrome158, chrome158Capture, {
+            ignoreExtensionOrder: true,
+        });
         expect(result.diffs).toEqual([]);
         expect(result.ok).toBe(true);
     });

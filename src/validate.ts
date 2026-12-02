@@ -15,9 +15,11 @@
  * skipped for greasing profiles; a leading
  * GREASE value is likewise accepted at the head of signature_algorithms when
  * the profile sets `greaseSignatureAlgorithms`; and GREASE extension types in
- * the capture are skipped for greasing profiles. Real Chrome also permutes its
- * extension order per connection, so extension TYPES are compared as a
- * multiset (the set is the observable), not element-by-element. See the
+ * the capture are skipped for greasing profiles. Extension TYPES are compared
+ * element-by-element by default (order is the primary fingerprint signal); real
+ * Chrome permutes its extension order per connection, so
+ * {@link validateProfileAgainstCapture} takes `{ ignoreExtensionOrder: true }`
+ * to compare the types as a multiset for a permuted capture. See the
  * per-field comments below.
  */
 
@@ -358,51 +360,58 @@ function diffCipherSuites(
 }
 
 /**
- * Diff extension TYPES as a multiset, skipping GREASE-pattern types in a
- * greasing profile's capture.
+ * Diff extension TYPES, skipping GREASE-pattern types in a greasing profile's
+ * capture (the profile stores no placeholder for those randomized slots).
  *
- * Real Chrome permutes its extension order per connection
- * (tls_permute_extensions): the chrome-158 capture shows 39 distinct wire
- * orders over the same 17-extension set, so the wire ORDER is not an observable
- * a profile can match — a profile's `extensionOrder` is the canonical
- * pre-permutation seed. The SET is the signal, so membership is compared, not
- * position. GREASE extension types are randomized slots, so they are skipped
- * for greasing profiles (the profile stores no placeholder for them).
+ * The DEFAULT is an element-by-element comparison: extension order is the
+ * primary fingerprint signal, and for clients that do not permute it
+ * (curl-impersonate, Firefox, Safari) a wrong `extensionOrder` must surface as
+ * a diff. Real Chrome is different — it permutes its extension order per
+ * connection (`tls_permute_extensions`; the chrome-158 capture shows 39
+ * distinct wire orders over the same 17-extension set), so for a Chrome capture
+ * only the SET is observable. Pass `{ ignoreExtensionOrder: true }` to compare
+ * the types as a multiset (equal counts, no missing, no extra) instead of by
+ * position.
  */
 function diffExtensionTypes(
     profileGreased: boolean,
     expected: readonly number[],
     capture: readonly number[],
     out: ProfileDiff[],
+    options?: { readonly ignoreExtensionOrder?: boolean },
 ): void {
     const captureTypes = profileGreased
         ? capture.filter((v) => !isGreaseValue(v))
         : [...capture];
-    const remaining = new Map<number, number>();
-    for (const type of captureTypes) {
-        remaining.set(type, (remaining.get(type) ?? 0) + 1);
-    }
-    for (const type of expected) {
-        const count = remaining.get(type) ?? 0;
-        if (count === 0) {
-            out.push({
-                path: `tls.extensionTypes.missing(0x${type.toString(16)})`,
-                a: type,
-                b: undefined,
-            });
-            continue;
+    if (options?.ignoreExtensionOrder === true) {
+        const remaining = new Map<number, number>();
+        for (const type of captureTypes) {
+            remaining.set(type, (remaining.get(type) ?? 0) + 1);
         }
-        remaining.set(type, count - 1);
-    }
-    for (const [type, count] of remaining) {
-        if (count > 0) {
-            out.push({
-                path: `tls.extensionTypes.extra(0x${type.toString(16)})`,
-                a: undefined,
-                b: type,
-            });
+        for (const type of expected) {
+            const count = remaining.get(type) ?? 0;
+            if (count === 0) {
+                out.push({
+                    path: `tls.extensionTypes.missing(0x${type.toString(16)})`,
+                    a: type,
+                    b: undefined,
+                });
+                continue;
+            }
+            remaining.set(type, count - 1);
         }
+        for (const [type, count] of remaining) {
+            if (count > 0) {
+                out.push({
+                    path: `tls.extensionTypes.extra(0x${type.toString(16)})`,
+                    a: undefined,
+                    b: type,
+                });
+            }
+        }
+        return;
     }
+    diffNumberArray("tls.extensionTypes", expected, captureTypes, out);
 }
 
 /**
@@ -451,14 +460,23 @@ function diffSignatureAlgorithms(
  * Projects the profile to expected wire values (via {@link buildExpectedClientHello})
  * and compares them field-by-field against the capture. Returns `ok: true` when
  * every field matches, and the list of diffs otherwise. GREASE randomization is
- * respected for cipher suites, named groups, signature algorithms (when the
- * profile opts in) and extension types; extension types are compared as a
- * multiset because Chrome permutes the wire order per connection.
+ * respected for cipher suites, named groups, supported versions, signature
+ * algorithms (when the profile opts in) and extension types.
+ *
+ * Extension types are compared element-by-element by default: extension order
+ * is the primary fingerprint signal, and for clients that do not permute it a
+ * wrong `extensionOrder` must surface. Real Chrome permutes its extension order
+ * per connection (`tls_permute_extensions`; the chrome-158 capture has 39
+ * distinct wire orders over the same 17-extension set), so for a Chrome capture
+ * pass `{ ignoreExtensionOrder: true }` to compare the types as a multiset
+ * instead — only the set is observable there.
  *
  * SNI is not compared because captures do not record the destination hostname.
  *
  * @param profile - The {@link BrowserProfile} to validate.
  * @param capture - A {@link TlsCapture} parsed from a packet capture.
+ * @param options - `{ ignoreExtensionOrder: true }` compares extension types as
+ *   a multiset (for permuted Chrome captures); default false compares positionally.
  * @returns A {@link ValidationResult} indicating match/mismatch.
  * @throws {ValidationError} If the profile references an unknown cipher suite,
  *   named group, signature scheme, or TLS version, or carries an invalid
@@ -480,12 +498,19 @@ function diffSignatureAlgorithms(
 export function validateProfileAgainstCapture(
     profile: BrowserProfile,
     capture: TlsCapture,
+    options?: { readonly ignoreExtensionOrder?: boolean },
 ): ValidationResult {
     const expected = buildExpectedClientHello(profile, "");
     const diffs: ProfileDiff[] = [];
 
     diffCipherSuites(profile, expected.cipherSuites, capture.cipherSuites, diffs);
-    diffExtensionTypes(profile.tls.grease, expected.extensionTypes, capture.extensionTypes, diffs);
+    diffExtensionTypes(
+        profile.tls.grease,
+        expected.extensionTypes,
+        capture.extensionTypes,
+        diffs,
+        options,
+    );
     diffGreaseAwareArray(
         "tls.supportedVersions",
         profile.tls.grease,
